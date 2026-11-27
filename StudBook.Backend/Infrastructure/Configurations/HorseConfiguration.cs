@@ -20,6 +20,7 @@ public class HorseConfiguration : IEntityTypeConfiguration<Horse>
         b.Property(x => x.Breed).IsRequired().HasMaxLength(100);
         b.Property(x => x.Color).IsRequired().HasMaxLength(50);
         b.Property(x => x.Notes).HasMaxLength(2000);
+        b.Property(x => x.ImageFileName).HasMaxLength(255);
  
         b.HasIndex(x => x.Category);
         b.HasIndex(x => x.Name);

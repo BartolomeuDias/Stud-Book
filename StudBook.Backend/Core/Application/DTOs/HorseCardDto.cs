@@ -16,7 +16,8 @@ public record HorseCardDto(
     string? OwnerName,
     string Notes,
     bool IsActive,
-    PedigreeDto Pedigree)
+    PedigreeDto Pedigree,
+    string? ImageUrl)
 {
     public static HorseCardDto From(Horse h)
     {
@@ -31,6 +32,10 @@ public record HorseCardDto(
             MaternalGrandsire: PedigreeNodeDto.From(dam?.Sire),
             MaternalGranddam: PedigreeNodeDto.From(dam?.Dam));
 
+        var imageUrl = string.IsNullOrEmpty(h.ImageFileName)
+            ? null
+            : $"/api/horses/{h.Id}/image";
+
         return new HorseCardDto(
             h.Id,
             h.Name,
@@ -44,6 +49,7 @@ public record HorseCardDto(
             h.OwnerClient?.Name,
             h.Notes,
             h.IsActive,
-            pedigree);
+            pedigree,
+            imageUrl);
     }
 }

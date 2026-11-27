@@ -48,5 +48,9 @@ namespace Application.Services.Horses
         /// Убрать из реестра (IsActive = false). Запись для родословной сохраняется.
         /// </summary>
         Task<bool> DeactivateAsync(int id, CancellationToken cancellationToken = default);
+
+        Task SetImageAsync(int horseId, Stream content, string contentType, CancellationToken ct = default);
+        Task<(Stream Stream, string ContentType)?> GetImageAsync(int horseId, CancellationToken ct = default);
+        Task<bool> DeleteImageAsync(int horseId, CancellationToken ct = default);
     }
 }

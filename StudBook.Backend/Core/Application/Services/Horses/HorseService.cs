@@ -4,7 +4,7 @@ using StudBook.Domain;
 
 namespace Application.Services.Horses
 {
-    public class HorseService(IHorseRepository horses, IClientRepository clients) : IHorseService
+    public class HorseService(IHorseRepository horses, IClientRepository clients, IHorseImageStorage imageStorage) : IHorseService
     {
         public async Task<IReadOnlyList<HorseListItemDto>> ListRegistryAsync(
             HorseCategory? category = null,
@@ -215,6 +215,47 @@ namespace Application.Services.Horses
 
             horse.IsActive = false;
             await horses.UpdateAsync(horse, cancellationToken);
+            return true;
+        }
+
+        public async Task SetImageAsync(
+            int horseId,
+            Stream content,
+            string contentType,
+            CancellationToken ct = default)
+        {
+            var horse = await horses.GetTrackedByIdAsync(horseId, ct)
+                ?? throw new KeyNotFoundException($"Horse {horseId} not found.");
+
+            var fileName = await imageStorage.SaveAsync(horseId, content, contentType, ct);
+            horse.ImageFileName = fileName;
+            await horses.UpdateAsync(horse, ct);
+        }
+
+        public async Task<(Stream Stream, string ContentType)?> GetImageAsync(
+            int horseId,
+            CancellationToken ct = default)
+        {
+            var horse = await horses.GetByIdAsync(horseId, ct);
+            if (horse?.ImageFileName is null)
+                return null;
+
+            return await imageStorage.OpenReadAsync(horse.ImageFileName, ct);
+        }
+
+        public async Task<bool> DeleteImageAsync(int horseId, CancellationToken ct = default)
+        {
+            var horse = await horses.GetTrackedByIdAsync(horseId, ct);
+            if (horse is null)
+                return false;
+
+            if (!string.IsNullOrEmpty(horse.ImageFileName))
+            {
+                await imageStorage.DeleteAsync(horse.ImageFileName, ct);
+                horse.ImageFileName = null;
+                await horses.UpdateAsync(horse, ct);
+            }
+
             return true;
         }
     }

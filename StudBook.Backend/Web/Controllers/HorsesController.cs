@@ -167,5 +167,52 @@ namespace Web.Controllers
             var ok = await horses.DeactivateAsync(id, cancellationToken);
             return ok ? NoContent() : NotFound();
         }
+
+        /// <summary>Загрузить / заменить фото лошади (JPEG, PNG, WebP, GIF, до 5 МБ).</summary>
+        [HttpPost("{id:int}/image")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> UploadImage(
+            int id,
+            IFormFile file,
+            CancellationToken cancellationToken = default)
+        {
+            if (file is null || file.Length == 0)
+                return BadRequest(new { error = "Файл не передан." });
+
+            try
+            {
+                await using var stream = file.OpenReadStream();
+                await horses.SetImageAsync(id, stream, file.ContentType, cancellationToken);
+                return Ok(new { imageUrl = $"/api/horses/{id}/image" });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>Получить фото лошади.</summary>
+        [HttpGet("{id:int}/image")]
+        public async Task<IActionResult> GetImage(int id, CancellationToken cancellationToken = default)
+        {
+            var result = await horses.GetImageAsync(id, cancellationToken);
+            if (result is null)
+                return NotFound();
+
+            var (stream, contentType) = result.Value;
+            return File(stream, contentType);
+        }
+
+        /// <summary>Удалить фото лошади.</summary>
+        [HttpDelete("{id:int}/image")]
+        public async Task<IActionResult> DeleteImage(int id, CancellationToken cancellationToken = default)
+        {
+            var ok = await horses.DeleteImageAsync(id, cancellationToken);
+            return ok ? NoContent() : NotFound();
+        }
     }
 }

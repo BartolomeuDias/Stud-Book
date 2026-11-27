@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Infrastructure.Persistence;
+using Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StudBook.Infrastructure.Seed;
@@ -16,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<ICompatibilityRuleRepository, CompatibilityRuleRepository>();
         services.AddScoped<DatabaseSeeder>();
+        services.AddSingleton<IHorseImageStorage, HorseImageStorage>();
         return services;
     }
 

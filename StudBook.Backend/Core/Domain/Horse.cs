@@ -31,6 +31,11 @@ public class Horse
  
     public string Notes { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    /// <summary>
+    /// Имя файла изображения в хранилище
+    /// Null — фото не загружено.
+    /// </summary>
+    public string? ImageFileName { get; set; }
  
     public ICollection<Horse> SiredOffspring { get; set; } = new List<Horse>();
     public ICollection<Horse> DamOffspring { get; set; } = new List<Horse>();

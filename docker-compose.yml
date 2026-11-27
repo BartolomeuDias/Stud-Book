@@ -66,11 +66,14 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: "Host=db;Port=5432;Database=studbook;Username=studbook;Password=studbook"
+      Storage__HorseImagesPath: "/app/data/horse-images"
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - horse_images:/app/data/horse-images
 
   frontend:
     build:
@@ -84,3 +87,4 @@ services:
 
 volumes:
   pgdata:
+  horse_images:
