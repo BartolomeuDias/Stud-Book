@@ -1,0 +1,12 @@
+STUD BOOK — DEMONSTRATION CERTIFICATE SAMPLE
+============================================
+Document: Stallion History / Movement contacts (sample)
+Mode: DEMO — not generated from live data
+Iteration: 2 (OW-12 stub)
+
+This file is a static sample for acceptance criterion 5.
+Dynamic report generation is planned for iteration 3.
+
+Ranch: Circle-J (demo)
+Generated: static asset (no timestamp binding)
+============================================

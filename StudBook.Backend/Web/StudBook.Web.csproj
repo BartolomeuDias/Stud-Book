@@ -19,4 +19,10 @@
     <ProjectReference Include="..\Infrastructure\StudBook.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Content\stubs\certificate-sample.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

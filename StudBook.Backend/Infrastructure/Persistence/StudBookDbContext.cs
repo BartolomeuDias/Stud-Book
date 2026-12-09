@@ -11,6 +11,8 @@ public class StudBookDbContext(DbContextOptions<StudBookDbContext> options) : Db
     public DbSet<HorsePlacement> HorsePlacements => Set<HorsePlacement>();
     public DbSet<CompatibilityRule> CompatibilityRules => Set<CompatibilityRule>();
     public DbSet<HorseRecord> HorseRecords => Set<HorseRecord>();
+    public DbSet<ServiceStubLogEntry> ServiceStubLogs => Set<ServiceStubLogEntry>();
+    public DbSet<DemoNotification> DemoNotifications => Set<DemoNotification>();
  
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(StudBookDbContext).Assembly);

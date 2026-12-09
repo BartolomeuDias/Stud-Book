@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IHorseImageStorage, HorseImageStorage>();
         services.AddScoped<IPlacementRepository, PlacementRepository>();
         services.AddScoped<IHorseRecordRepository, HorseRecordRepository>();
+        services.AddScoped<IStubRepository, StubRepository>();
         return services;
     }
 
