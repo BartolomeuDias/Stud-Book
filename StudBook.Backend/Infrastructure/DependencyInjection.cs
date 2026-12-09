@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ICompatibilityRuleRepository, CompatibilityRuleRepository>();
         services.AddScoped<DatabaseSeeder>();
         services.AddSingleton<IHorseImageStorage, HorseImageStorage>();
+        services.AddScoped<IPlacementRepository, PlacementRepository>();
         return services;
     }
 

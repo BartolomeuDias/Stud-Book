@@ -1,4 +1,5 @@
 using Application.Services.Horses;
+using Application.Services.Placements;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudBook.Domain;
@@ -8,7 +9,7 @@ namespace Web.Controllers
 {
     [ApiController]
     [Route("api/horses")]
-    public class HorsesController(IHorseService horses) : ControllerBase
+    public class HorsesController(IHorseService horses, IPlacementService placements) : ControllerBase
     {
         /// <summary>
         /// Реестр лошадей трёх категорий (OW-01).
@@ -213,6 +214,97 @@ namespace Web.Controllers
         {
             var ok = await horses.DeleteImageAsync(id, cancellationToken);
             return ok ? NoContent() : NotFound();
+        }
+
+        [HttpGet("{id:int}/placements")]
+        public async Task<IActionResult> ListPlacements(
+            int id,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var items = await placements.ListByHorseAsync(id, cancellationToken);
+                return Ok(items);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        /// <summary>Текущее размещение или 404, если не на ранчо (OW-06).</summary>
+        [HttpGet("{id:int}/placements/current")]
+        public async Task<IActionResult> GetCurrentPlacement(
+            int id,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var current = await placements.GetCurrentAsync(id, cancellationToken);
+                return current is null ? NotFound(new { message = "not_on_ranch" }) : Ok(current);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        /// <summary>Зафиксировать прибытие (OW-04).</summary>
+        [HttpPost("{id:int}/placements/arrival")]
+        public async Task<IActionResult> RegisterArrival(
+            int id,
+            [FromBody] ArrivalRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (!DateOnly.TryParse(request.ArrivedOn, out var arrivedOn))
+                return BadRequest(new { error = "ArrivedOn: ожидается yyyy-MM-dd." });
+
+            try
+            {
+                var dto = await placements.RegisterArrivalAsync(
+                    id,
+                    request.LocationId,
+                    arrivedOn,
+                    request.Origin,
+                    request.Notes,
+                    cancellationToken);
+
+                return Created($"/api/horses/{id}/placements/{dto.Id}", dto);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>Зафиксировать отъезд (OW-05).</summary>
+        [HttpPost("{id:int}/placements/departure")]
+        public async Task<IActionResult> RegisterDeparture(
+            int id,
+            [FromBody] DepartureRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (!DateOnly.TryParse(request.LeftOn, out var leftOn))
+                return BadRequest(new { error = "LeftOn: ожидается yyyy-MM-dd." });
+
+            try
+            {
+                var dto = await placements.RegisterDepartureAsync(
+                    id, leftOn, request.Notes, cancellationToken);
+                return Ok(dto);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
     }
 }
