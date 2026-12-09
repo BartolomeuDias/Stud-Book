@@ -10,6 +10,7 @@ public class StudBookDbContext(DbContextOptions<StudBookDbContext> options) : Db
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<HorsePlacement> HorsePlacements => Set<HorsePlacement>();
     public DbSet<CompatibilityRule> CompatibilityRules => Set<CompatibilityRule>();
+    public DbSet<HorseRecord> HorseRecords => Set<HorseRecord>();
  
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(StudBookDbContext).Assembly);

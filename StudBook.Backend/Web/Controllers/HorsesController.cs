@@ -1,5 +1,6 @@
 using Application.Services.Horses;
 using Application.Services.Placements;
+using Application.Services.Records;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudBook.Domain;
@@ -9,7 +10,7 @@ namespace Web.Controllers
 {
     [ApiController]
     [Route("api/horses")]
-    public class HorsesController(IHorseService horses, IPlacementService placements) : ControllerBase
+    public class HorsesController(IHorseService horses, IPlacementService placements, IHorseRecordService records) : ControllerBase
     {
         /// <summary>
         /// Реестр лошадей трёх категорий (OW-01).
@@ -296,6 +297,76 @@ namespace Web.Controllers
                 var dto = await placements.RegisterDepartureAsync(
                     id, leftOn, request.Notes, cancellationToken);
                 return Ok(dto);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>История записей лошади (OW-07…09). type=Readiness|Incident|Condition — опционально.</summary>
+        [HttpGet("{id:int}/records")]
+        public async Task<IActionResult> ListRecords(
+            int id,
+            [FromQuery] string? type = null,
+            CancellationToken cancellationToken = default)
+        {
+            HorseRecordType? parsed = null;
+            if (!string.IsNullOrWhiteSpace(type))
+            {
+                if (!Enum.TryParse<HorseRecordType>(type, ignoreCase: true, out var t))
+                    return BadRequest(new { error = "type: Readiness, Incident или Condition." });
+                parsed = t;
+            }
+
+            try
+            {
+                var items = await records.ListByHorseAsync(id, parsed, cancellationToken);
+                return Ok(items);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        /// <summary>Создать запись: готовность / травма / состояние.</summary>
+        [HttpPost("{id:int}/records")]
+        public async Task<IActionResult> CreateRecord(
+            int id,
+            [FromBody] CreateHorseRecordRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (!Enum.TryParse<HorseRecordType>(request.Type, ignoreCase: true, out var recordType))
+                return BadRequest(new { error = "Type: Readiness, Incident или Condition." });
+
+            if (!DateOnly.TryParse(request.RecordedOn, out var recordedOn))
+                return BadRequest(new { error = "RecordedOn: ожидается yyyy-MM-dd." });
+
+            DateOnly? validUntil = null;
+            if (!string.IsNullOrWhiteSpace(request.ValidUntil))
+            {
+                if (!DateOnly.TryParse(request.ValidUntil, out var vu))
+                    return BadRequest(new { error = "ValidUntil: ожидается yyyy-MM-dd." });
+                validUntil = vu;
+            }
+
+            try
+            {
+                var dto = await records.CreateAsync(
+                    id,
+                    recordType,
+                    recordedOn,
+                    request.Summary,
+                    request.Notes,
+                    validUntil,
+                    cancellationToken);
+
+                return Created($"/api/horses/{id}/records/{dto.Id}", dto);
             }
             catch (KeyNotFoundException)
             {

@@ -40,4 +40,5 @@ public class Horse
     public ICollection<Horse> SiredOffspring { get; set; } = new List<Horse>();
     public ICollection<Horse> DamOffspring { get; set; } = new List<Horse>();
     public ICollection<HorsePlacement> Placements { get; set; } = new List<HorsePlacement>();
+    public ICollection<HorseRecord> Records { get; set; } = new List<HorseRecord>();
 }

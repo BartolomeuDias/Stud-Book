@@ -3,6 +3,7 @@ using Application.Clients;
 using Application.Services.CompatibilityRules;
 using Application.Services.Horses;
 using Application.Services.Placements;
+using Application.Services.Records;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application;
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ICompatibilityRuleService, CompatibilityRuleService>();
         services.AddScoped<IPlacementService, PlacementService>();
+        services.AddScoped<IHorseRecordService, HorseRecordService>();
         return services;
     }
 }

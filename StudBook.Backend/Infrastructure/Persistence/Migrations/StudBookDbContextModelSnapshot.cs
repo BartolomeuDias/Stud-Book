@@ -243,6 +243,50 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudBook.Domain.HorseRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("HorseId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateOnly>("RecordedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HorseId", "RecordedOn");
+
+                    b.HasIndex("HorseId", "Type");
+
+                    b.ToTable("HorseRecords");
+                });
+
             modelBuilder.Entity("StudBook.Domain.Location", b =>
                 {
                     b.Property<int>("Id")
@@ -346,6 +390,17 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("StudBook.Domain.HorseRecord", b =>
+                {
+                    b.HasOne("StudBook.Domain.Horse", "Horse")
+                        .WithMany("Records")
+                        .HasForeignKey("HorseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Horse");
+                });
+
             modelBuilder.Entity("StudBook.Domain.Client", b =>
                 {
                     b.Navigation("Horses");
@@ -356,6 +411,8 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                     b.Navigation("DamOffspring");
 
                     b.Navigation("Placements");
+
+                    b.Navigation("Records");
 
                     b.Navigation("SiredOffspring");
                 });
