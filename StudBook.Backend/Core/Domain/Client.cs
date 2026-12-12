@@ -10,7 +10,7 @@ public class Client
  
     public string Name { get; set; } = "";
     public ClientType Type { get; set; }
- 
+    
     /// <summary>Код штата (TX, OK...). Нужен, чтобы отличать удалённых клиентов.</summary>
     public string StateCode { get; set; } = "";
  

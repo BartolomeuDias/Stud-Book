@@ -6,6 +6,7 @@ public interface IHorseRepository
 {
     /// <summary>
     /// Активные лошади реестра (без Ancestor). При category == null — все три категории.
+    /// Вместе с лошадью загружаются владелец и открытое размещение (LeftOn == null) с местом.
     /// </summary>
     Task<IReadOnlyList<Horse>> ListActiveAsync(
         HorseCategory? category = null,

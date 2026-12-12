@@ -16,6 +16,8 @@ namespace Web.Controllers
         /// Реестр лошадей трёх категорий (OW-01).
         /// Без параметра — все активные (OwnStallion, ManagedStallion, ClientHorse).
         /// category=OwnStallion|ManagedStallion|ClientHorse — фильтр.
+        /// В каждой строке — текущее место (currentLocationName, currentLocationType)
+        /// или isOnRanch = false, если открытого размещения нет.
         /// </summary>
         [HttpGet]
         public async Task<IActionResult> List(
