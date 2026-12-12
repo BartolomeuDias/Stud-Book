@@ -9,5 +9,7 @@ public class DemoData
     public List<Location> Locations { get; set; } = [];
     public List<Horse> Horses { get; set; } = [];
     public List<HorsePlacement> Placements { get; set; } = [];
+    public List<HorseRecord> Records { get; set; } = [];
+    public List<Mating> Matings { get; set; } = [];
     public List<CompatibilityRule> CompatibilityRules { get; set; } = [];
 }

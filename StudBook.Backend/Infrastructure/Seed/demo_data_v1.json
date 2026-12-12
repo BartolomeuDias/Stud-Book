@@ -1018,6 +1018,185 @@
       "notes": ""
     }
   ],
+  "records": [
+    {
+      "id": 1,
+      "horseId": 28,
+      "type": "Incident",
+      "recordedOn": "2026-02-18",
+      "summary": "Stone bruise, left fore",
+      "notes": "Stall rest for ten days. Vet cleared him to return to work.",
+      "validUntil": null,
+      "createdAt": "2026-02-18T15:00:00Z"
+    },
+    {
+      "id": 2,
+      "horseId": 28,
+      "type": "Condition",
+      "recordedOn": "2026-04-02",
+      "summary": "Sound and in work",
+      "notes": "No lameness after the February bruise.",
+      "validUntil": null,
+      "createdAt": "2026-04-02T15:00:00Z"
+    },
+    {
+      "id": 3,
+      "horseId": 28,
+      "type": "Condition",
+      "recordedOn": "2025-11-20",
+      "summary": "Wintered well",
+      "notes": "Ready for the next breeding season.",
+      "validUntil": null,
+      "createdAt": "2025-11-20T15:00:00Z"
+    },
+    {
+      "id": 4,
+      "horseId": 29,
+      "type": "Condition",
+      "recordedOn": "2026-03-01",
+      "summary": "Fit for the 2026 season",
+      "notes": "Examined before the first covering.",
+      "validUntil": null,
+      "createdAt": "2026-03-01T15:00:00Z"
+    },
+    {
+      "id": 5,
+      "horseId": 29,
+      "type": "Incident",
+      "recordedOn": "2026-06-12",
+      "summary": "Paddock wire cut, right hind",
+      "notes": "Sutured. Healed without complication.",
+      "validUntil": null,
+      "createdAt": "2026-06-12T15:00:00Z"
+    },
+    {
+      "id": 6,
+      "horseId": 30,
+      "type": "Incident",
+      "recordedOn": "2026-05-08",
+      "summary": "Minor scrape on the shoulder",
+      "notes": "Superficial. No stall rest required.",
+      "validUntil": null,
+      "createdAt": "2026-05-08T15:00:00Z"
+    },
+    {
+      "id": 7,
+      "horseId": 30,
+      "type": "Condition",
+      "recordedOn": "2026-05-22",
+      "summary": "Healed and cleared to breed",
+      "notes": "Shoulder scrape resolved.",
+      "validUntil": null,
+      "createdAt": "2026-05-22T15:00:00Z"
+    }
+  ],
+  "matings": [
+    {
+      "id": 1,
+      "stallionId": 28,
+      "mareId": 35,
+      "servedOn": "2025-06-04",
+      "notes": "Produced Luna's Comet, foaled 2026-05-03."
+    },
+    {
+      "id": 2,
+      "stallionId": 29,
+      "mareId": 32,
+      "servedOn": "2025-05-18",
+      "notes": "Produced Daisy's Ember, foaled 2026-04-18."
+    },
+    {
+      "id": 3,
+      "stallionId": 28,
+      "mareId": 33,
+      "servedOn": "2026-02-20",
+      "notes": ""
+    },
+    {
+      "id": 4,
+      "stallionId": 28,
+      "mareId": 35,
+      "servedOn": "2026-03-08",
+      "notes": ""
+    },
+    {
+      "id": 5,
+      "stallionId": 28,
+      "mareId": 37,
+      "servedOn": "2026-03-22",
+      "notes": ""
+    },
+    {
+      "id": 6,
+      "stallionId": 28,
+      "mareId": 39,
+      "servedOn": "2026-04-11",
+      "notes": ""
+    },
+    {
+      "id": 7,
+      "stallionId": 28,
+      "mareId": 40,
+      "servedOn": "2026-04-28",
+      "notes": ""
+    },
+    {
+      "id": 8,
+      "stallionId": 29,
+      "mareId": 32,
+      "servedOn": "2026-02-25",
+      "notes": ""
+    },
+    {
+      "id": 9,
+      "stallionId": 29,
+      "mareId": 34,
+      "servedOn": "2026-03-15",
+      "notes": ""
+    },
+    {
+      "id": 10,
+      "stallionId": 29,
+      "mareId": 36,
+      "servedOn": "2026-04-05",
+      "notes": ""
+    },
+    {
+      "id": 11,
+      "stallionId": 29,
+      "mareId": 39,
+      "servedOn": "2026-05-02",
+      "notes": ""
+    },
+    {
+      "id": 12,
+      "stallionId": 30,
+      "mareId": 33,
+      "servedOn": "2026-03-01",
+      "notes": ""
+    },
+    {
+      "id": 13,
+      "stallionId": 30,
+      "mareId": 35,
+      "servedOn": "2026-03-18",
+      "notes": ""
+    },
+    {
+      "id": 14,
+      "stallionId": 30,
+      "mareId": 37,
+      "servedOn": "2026-04-16",
+      "notes": ""
+    },
+    {
+      "id": 15,
+      "stallionId": 30,
+      "mareId": 40,
+      "servedOn": "2026-05-09",
+      "notes": ""
+    }
+  ],
   "compatibilityRules": [
     {
       "id": 1,

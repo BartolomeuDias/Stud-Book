@@ -1,6 +1,7 @@
 using Application.Services.Horses;
 using Application.Services.Placements;
 using Application.Services.Records;
+using Application.Services.Reports;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudBook.Domain;
@@ -10,7 +11,11 @@ namespace Web.Controllers
 {
     [ApiController]
     [Route("api/horses")]
-    public class HorsesController(IHorseService horses, IPlacementService placements, IHorseRecordService records) : ControllerBase
+    public class HorsesController(
+        IHorseService horses,
+        IPlacementService placements,
+        IHorseRecordService records,
+        IStallionHistoryService stallionHistory) : ControllerBase
     {
         /// <summary>
         /// Реестр лошадей трёх категорий (OW-01).
@@ -369,6 +374,63 @@ namespace Web.Controllers
                     cancellationToken);
 
                 return Created($"/api/horses/{id}/records/{dto.Id}", dto);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Справка «История жеребца» за сезон (OW-10).
+        /// season — календарный год; если не передан, берётся текущий год.
+        /// Случки, происшествия и записи о состоянии фильтруются этим годом.
+        /// </summary>
+        [HttpGet("{id:int}/stallion-history")]
+        public async Task<IActionResult> StallionHistory(
+            int id,
+            [FromQuery] int? season = null,
+            CancellationToken cancellationToken = default)
+        {
+            var year = season ?? DateTime.UtcNow.Year;
+            if (year is < 1900 or > 2200)
+                return BadRequest(new { error = "season: ожидается год, например 2026." });
+
+            try
+            {
+                var dto = await stallionHistory.GetAsync(id, year, cancellationToken);
+                return dto is null ? NotFound() : Ok(dto);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>Зафиксировать случку (OW-10). Сезон справки — год ServedOn.</summary>
+        [HttpPost("{id:int}/matings")]
+        public async Task<IActionResult> RegisterMating(
+            int id,
+            [FromBody] CreateMatingRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (!DateOnly.TryParse(request.ServedOn, out var servedOn))
+                return BadRequest(new { error = "ServedOn: ожидается yyyy-MM-dd." });
+
+            try
+            {
+                var dto = await stallionHistory.RegisterMatingAsync(
+                    id,
+                    request.MareId,
+                    servedOn,
+                    request.Notes,
+                    cancellationToken);
+
+                return Created($"/api/horses/{id}/stallion-history?season={servedOn.Year}", dto);
             }
             catch (KeyNotFoundException)
             {

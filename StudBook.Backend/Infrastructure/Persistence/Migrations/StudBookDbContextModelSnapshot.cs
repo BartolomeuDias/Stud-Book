@@ -344,6 +344,40 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("StudBook.Domain.Mating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MareId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateOnly>("ServedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("StallionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MareId");
+
+                    b.HasIndex("StallionId", "ServedOn");
+
+                    b.ToTable("Matings", t =>
+                        {
+                            t.HasCheckConstraint("CK_Matings_DistinctHorses", "\"StallionId\" <> \"MareId\"");
+                        });
+                });
+
             modelBuilder.Entity("StudBook.Domain.ServiceStubLogEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -462,6 +496,25 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Horse");
+                });
+
+            modelBuilder.Entity("StudBook.Domain.Mating", b =>
+                {
+                    b.HasOne("StudBook.Domain.Horse", "Mare")
+                        .WithMany()
+                        .HasForeignKey("MareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudBook.Domain.Horse", "Stallion")
+                        .WithMany()
+                        .HasForeignKey("StallionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Mare");
+
+                    b.Navigation("Stallion");
                 });
 
             modelBuilder.Entity("StudBook.Domain.Client", b =>
