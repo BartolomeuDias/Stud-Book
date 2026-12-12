@@ -31,6 +31,37 @@ public class PlacementRepository(StudBookDbContext db) : IPlacementRepository
             .ThenByDescending(p => p.Id)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<HorsePlacement>> ListOverlappingAsync(
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default) =>
+        await db.HorsePlacements
+            .AsNoTracking()
+            .Include(p => p.Horse)
+            .Include(p => p.Location)
+            .Where(p => p.ArrivedOn <= to && (p.LeftOn == null || p.LeftOn >= from))
+            .OrderBy(p => p.ArrivedOn)
+            .ThenBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<HorsePlacement>> ListByHorseIdsAsync(
+        IReadOnlyCollection<int> horseIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (horseIds.Count == 0)
+            return [];
+
+        return await db.HorsePlacements
+            .AsNoTracking()
+            .Include(p => p.Horse)
+            .Include(p => p.Location)
+            .Where(p => horseIds.Contains(p.HorseId))
+            .OrderBy(p => p.HorseId)
+            .ThenBy(p => p.ArrivedOn)
+            .ThenBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<HorsePlacement?> GetCurrentAsync(
         int horseId,
         CancellationToken cancellationToken = default) =>

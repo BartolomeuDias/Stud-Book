@@ -23,6 +23,19 @@ public class MatingRepository(StudBookDbContext db) : IMatingRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Mating>> ListInPeriodAsync(
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default) =>
+        await db.Matings
+            .AsNoTracking()
+            .Include(m => m.Stallion)
+            .Include(m => m.Mare)
+            .Where(m => m.ServedOn >= from && m.ServedOn <= to)
+            .OrderBy(m => m.ServedOn)
+            .ThenBy(m => m.Id)
+            .ToListAsync(cancellationToken);
+
     public async Task<Mating> AddAsync(Mating mating, CancellationToken cancellationToken = default)
     {
         db.Matings.Add(mating);

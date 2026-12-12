@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IHorseRecordService, HorseRecordService>();
         services.AddScoped<IStallionHistoryService, StallionHistoryService>();
+        services.AddScoped<IMovementReportService, MovementReportService>();
         services.AddScoped<IStubService, StubService>();
         return services;
     }

@@ -9,5 +9,10 @@ public interface IMatingRepository
         int season,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Mating>> ListInPeriodAsync(
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default);
+
     Task<Mating> AddAsync(Mating mating, CancellationToken cancellationToken = default);
 }
