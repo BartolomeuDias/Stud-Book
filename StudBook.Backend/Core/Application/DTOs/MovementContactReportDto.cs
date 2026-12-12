@@ -10,14 +10,19 @@ public record MovementContactReportDto(
     IReadOnlyList<RanchPresenceDto> Horses,
     IReadOnlyList<HorseContactDto> Contacts);
 
-/// <summary>Один заезд на ранчо, пересекающий период. Переезды между денниками внутрь заезда не дробят строку.</summary>
+/// <summary>
+/// Один заезд на ранчо, пересекающий период. Переезды между денниками внутрь заезда не дробят строку.
+/// IsStillOnRanch и ContactCount — уточнение после демонстрации 3-й итерации.
+/// </summary>
 public record RanchPresenceDto(
     int HorseId,
     string HorseName,
     string Category,
     string? Origin,
     string ArrivedOn,
-    string? LeftOn);
+    string? LeftOn,
+    bool IsStillOnRanch,
+    int ContactCount);
 
 /// <summary>Kind: SharedLocation или Mating.</summary>
 public record HorseContactDto(

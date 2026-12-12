@@ -11,6 +11,7 @@ public class ReportsController(IMovementReportService movements) : ControllerBas
     /// Справка «Перемещения и контакты» за период (OW-11).
     /// from и to — yyyy-MM-dd, границы включительно.
     /// Лошади — заезды, пересекающие период, и откуда лошадь прибыла на ранчо.
+    /// У заезда: isStillOnRanch (нет даты отъезда) и contactCount за период.
     /// Контакты: SharedLocation (одно место в пересекающиеся даты) и Mating (случка в периоде).
     /// </summary>
     [HttpGet("movements")]

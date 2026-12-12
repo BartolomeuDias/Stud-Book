@@ -24,7 +24,6 @@ public class MovementReportService(
         var history = await placements.ListByHorseIdsAsync(horseIds, cancellationToken);
         var periodMatings = await matings.ListInPeriodAsync(from, to, cancellationToken);
 
-        var horses = BuildPresence(history, from, to);
         var contacts = BuildSharedContacts(overlapping, from, to);
         contacts.AddRange(BuildMatingContacts(periodMatings));
 
@@ -37,6 +36,8 @@ public class MovementReportService(
             return byKind != 0 ? byKind : string.CompareOrdinal(a.HorseName, b.HorseName);
         });
 
+        var horses = BuildPresence(history, from, to, contacts);
+
         return new MovementContactReportDto(
             from.ToString("yyyy-MM-dd"),
             to.ToString("yyyy-MM-dd"),
@@ -47,7 +48,8 @@ public class MovementReportService(
     private static List<RanchPresenceDto> BuildPresence(
         IReadOnlyList<HorsePlacement> history,
         DateOnly from,
-        DateOnly to)
+        DateOnly to,
+        IReadOnlyList<HorseContactDto> contacts)
     {
         var rows = new List<RanchPresenceDto>();
 
@@ -63,6 +65,8 @@ public class MovementReportService(
                 var rawOrigin = visit[0].Origin;
                 var origin = string.IsNullOrWhiteSpace(rawOrigin) ? null : rawOrigin.Trim();
                 var leftOn = visit[^1].LeftOn;
+                var contactCount = contacts.Count(c =>
+                    c.HorseId == group.Key || c.OtherHorseId == group.Key);
 
                 rows.Add(new RanchPresenceDto(
                     group.Key,
@@ -70,7 +74,9 @@ public class MovementReportService(
                     horse?.Category.ToString() ?? "",
                     origin,
                     visit[0].ArrivedOn.ToString("yyyy-MM-dd"),
-                    leftOn?.ToString("yyyy-MM-dd")));
+                    leftOn?.ToString("yyyy-MM-dd"),
+                    leftOn is null,
+                    contactCount));
             }
         }
 
