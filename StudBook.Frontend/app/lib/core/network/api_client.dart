@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import 'api_config.dart';
@@ -35,6 +37,26 @@ class ApiClient {
       _send(() => _dio.patch<dynamic>(path, data: body));
 
   Future<dynamic> delete(String path) => _send(() => _dio.delete<dynamic>(path));
+
+  Future<dynamic> postMultipart(String path, FormData body) => _send(
+    () => _dio.post<dynamic>(
+      path,
+      data: body,
+      options: Options(contentType: Headers.multipartFormDataContentType),
+    ),
+  );
+
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (error) {
+      throw _map(error);
+    }
+  }
 
   Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
     try {

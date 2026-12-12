@@ -1,6 +1,7 @@
 import '../../../core/theme/extensions/status_colors.dart';
 import '../../../core/utils/date_format.dart';
 import '../domain/entities/horse.dart';
+import '../domain/entities/horse_record.dart';
 
 abstract final class HorseStrings {
   static const registry = 'Registry';
@@ -16,6 +17,8 @@ abstract final class HorseStrings {
   static const columnBreed = 'Breed · Colour';
   static const columnOwner = 'Owner';
   static const columnFoaled = 'Foaled';
+  static const columnNow = 'Now';
+  static const notOnRanch = 'Not on ranch';
   static const open = 'Open';
   static const edit = 'Edit';
   static const sortedBy = 'Sorted by category, then name';
@@ -123,4 +126,92 @@ abstract final class HorseStrings {
       [?registration, sexLabel(sex), if (born != null) AppDateFormat.year(born)].join(' · ');
 
   static String orNone(String? value) => value == null || value.isEmpty ? none : value;
+
+  static String locationKind(LocationKind kind) => switch (kind) {
+    LocationKind.stall => 'Stall',
+    LocationKind.paddock => 'Paddock',
+  };
+}
+
+abstract final class PortraitStrings {
+  static const add = 'Add portrait';
+  static const replace = 'Replace portrait';
+  static const saved = 'Portrait saved';
+  static const failed = 'Could not save the portrait';
+  static const unsupported = 'Use a JPEG, PNG, WebP or GIF up to 5 MB.';
+  static const empty = 'No portrait yet';
+}
+
+abstract final class PlacementStrings {
+  static const title = 'Where this horse stands';
+  static const history = 'Placement history';
+  static const current = 'On the ranch';
+  static const arrived = 'Arrived';
+  static const left = 'Left';
+  static const place = 'Place';
+  static const origin = 'Came from';
+  static const stillHere = 'Still here';
+  static const arrivalTitle = 'Record arrival';
+  static const departureTitle = 'Record departure';
+  static const location = 'Place';
+  static const locationHint = 'Stall or paddock';
+  static const originHint = 'Stable or clinic the horse came from';
+  static const notesHint = 'Optional';
+  static const date = 'Date';
+  static const submitArrival = 'Save arrival';
+  static const submitDeparture = 'Save departure';
+  static const arrivalSaved = 'Arrival recorded';
+  static const departureSaved = 'Departure recorded';
+  static const choosePlace = 'Choose a place';
+  static const chooseDate = 'Choose a date';
+  static const empty = 'No placements yet.';
+  static const openStay = 'An arrival is already open. Record a departure first.';
+  static const away = 'This horse is not on the ranch. Record an arrival first.';
+}
+
+abstract final class JournalStrings {
+  static const title = 'Readiness, injury and condition';
+  static const history = 'Journal';
+  static const type = 'Type';
+  static const date = 'Date';
+  static const summary = 'Short summary';
+  static const summaryHint = 'Ready, stone bruise, sound and in work';
+  static const notes = 'Notes';
+  static const notesHint = 'Optional detail';
+  static const validUntil = 'Fit until';
+  static const save = 'Save record';
+  static const saved = 'Record saved';
+  static const required = 'Required';
+  static const empty = 'No journal entries yet.';
+  static const mareOnly = 'Readiness is recorded for mares only.';
+  static const columnWhen = 'Date';
+  static const columnType = 'Type';
+  static const columnSummary = 'Summary';
+  static const columnNotes = 'Notes';
+  static const columnUntil = 'Fit until';
+
+  static String typeLabel(HorseRecordType value) => switch (value) {
+    HorseRecordType.readiness => 'Readiness',
+    HorseRecordType.incident => 'Injury',
+    HorseRecordType.condition => 'Condition',
+  };
+}
+
+abstract final class StallionHistoryStrings {
+  static const title = 'Stallion history';
+  static const season = 'Season';
+  static const matings = 'Matings';
+  static const incidents = 'Injuries';
+  static const conditions = 'Condition';
+  static const mare = 'Mare';
+  static const date = 'Date';
+  static const notes = 'Notes';
+  static const summary = 'Summary';
+  static const none = 'None in this season.';
+  static const hint = 'The count is for the selected year only.';
+
+  static String count(int value, int season) =>
+      value == 1 ? '1 mating in $season' : '$value matings in $season';
+
+  static String seasonLabel(int year) => '$year';
 }

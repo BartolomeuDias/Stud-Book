@@ -16,9 +16,15 @@ import '../../../../../core/widgets/app_state_views.dart';
 import '../../../../../core/widgets/app_surfaces.dart';
 import '../../../../../core/widgets/app_tags.dart';
 import '../../../domain/entities/horse.dart';
+import '../../../domain/entities/stallion_history.dart';
 import '../../horse_strings.dart';
 import '../bloc/horse_details_bloc.dart';
+import '../bloc/stallion_history_bloc.dart';
+import '../widgets/horse_portrait.dart';
+import '../widgets/journal_section.dart';
 import '../widgets/pedigree_chart.dart';
+import '../widgets/placements_section.dart';
+import '../widgets/stallion_history_section.dart';
 
 class HorseDetailsPage extends StatelessWidget {
   const HorseDetailsPage({super.key});
@@ -26,13 +32,29 @@ class HorseDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<HorseDetailsBloc, HorseDetailsState>(
-      listenWhen: (previous, current) => previous.removal != current.removal,
+      listenWhen: (previous, current) =>
+          previous.removal != current.removal ||
+          previous.imageUpload != current.imageUpload ||
+          previous.horse?.id != current.horse?.id,
       listener: (context, state) {
         if (state.removal == SubmitStatus.success) {
           showAppSnackBar(context, HorseStrings.removed);
           context.go(AppRoutes.registry);
         } else if (state.removal == SubmitStatus.failure) {
           showAppSnackBar(context, state.removalFailure!.message);
+        } else if (state.imageUpload == SubmitStatus.success) {
+          showAppSnackBar(context, PortraitStrings.saved);
+        } else if (state.imageUpload == SubmitStatus.failure) {
+          showAppSnackBar(context, state.imageFailure?.message ?? PortraitStrings.failed);
+        }
+        final horse = state.horse;
+        if (horse != null && horse.category.hasStallionReport) {
+          final history = context.read<StallionHistoryBloc>().state;
+          if (history.status == LoadStatus.initial) {
+            context.read<StallionHistoryBloc>().add(
+              const StallionHistoryRequested(StallionHistorySeasons.current),
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -117,6 +139,12 @@ class _HorseView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: context.surfaces.blockGap,
           children: [
+            HorsePortrait(
+              name: horse.name,
+              imageUrl: horse.imageUrl,
+              version: state.imageVersion,
+              uploading: state.imageUpload.isSubmitting,
+            ),
             Expanded(
               flex: _summaryFlex,
               child: _SummaryCard(horse: horse),
@@ -136,6 +164,9 @@ class _HorseView extends StatelessWidget {
             Text(HorseStrings.pedigreeHint, style: context.text.bodySmall),
           ],
         ),
+        const PlacementsSection(),
+        JournalSection(sex: horse.sex),
+        if (horse.category.hasStallionReport) const StallionHistorySection(),
       ],
     );
   }

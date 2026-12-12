@@ -8,6 +8,7 @@ class AppButtonStyles extends ThemeExtension<AppButtonStyles> {
     required this.tertiary,
     required this.destructive,
     required this.secondarySmall,
+    required this.primarySmall,
     required this.iconOutlined,
     required this.icon,
     required this.iconSize,
@@ -24,6 +25,8 @@ class AppButtonStyles extends ThemeExtension<AppButtonStyles> {
 
   final ButtonStyle secondarySmall;
 
+  final ButtonStyle primarySmall;
+
   final ButtonStyle iconOutlined;
 
   final ButtonStyle icon;
@@ -38,6 +41,7 @@ class AppButtonStyles extends ThemeExtension<AppButtonStyles> {
     ButtonStyle? tertiary,
     ButtonStyle? destructive,
     ButtonStyle? secondarySmall,
+    ButtonStyle? primarySmall,
     ButtonStyle? iconOutlined,
     ButtonStyle? icon,
     double? iconSize,
@@ -48,6 +52,7 @@ class AppButtonStyles extends ThemeExtension<AppButtonStyles> {
     tertiary: tertiary ?? this.tertiary,
     destructive: destructive ?? this.destructive,
     secondarySmall: secondarySmall ?? this.secondarySmall,
+    primarySmall: primarySmall ?? this.primarySmall,
     iconOutlined: iconOutlined ?? this.iconOutlined,
     icon: icon ?? this.icon,
     iconSize: iconSize ?? this.iconSize,
@@ -63,6 +68,7 @@ class AppButtonStyles extends ThemeExtension<AppButtonStyles> {
       tertiary: ButtonStyle.lerp(tertiary, other.tertiary, t)!,
       destructive: ButtonStyle.lerp(destructive, other.destructive, t)!,
       secondarySmall: ButtonStyle.lerp(secondarySmall, other.secondarySmall, t)!,
+      primarySmall: ButtonStyle.lerp(primarySmall, other.primarySmall, t)!,
       iconOutlined: ButtonStyle.lerp(iconOutlined, other.iconOutlined, t)!,
       icon: ButtonStyle.lerp(icon, other.icon, t)!,
       iconSize: t < 0.5 ? iconSize : other.iconSize,

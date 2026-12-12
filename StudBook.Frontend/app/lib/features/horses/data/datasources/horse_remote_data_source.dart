@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
+
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_config.dart';
 import '../../domain/entities/horse.dart';
+import '../../domain/entities/horse_image.dart';
 import '../models/horse_models.dart';
 
 class HorseRemoteDataSource {
@@ -27,4 +30,15 @@ class HorseRemoteDataSource {
   );
 
   Future<void> removeFromRegistry(int id) => _client.delete(ApiPaths.horse(id));
+
+  Future<void> uploadImage(int id, HorseImage image) {
+    final body = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        image.bytes,
+        filename: image.filename,
+        contentType: DioMediaType.parse(image.contentType),
+      ),
+    });
+    return _client.postMultipart(ApiPaths.horseImage(id), body);
+  }
 }

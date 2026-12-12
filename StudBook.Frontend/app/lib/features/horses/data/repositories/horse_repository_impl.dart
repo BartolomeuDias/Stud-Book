@@ -1,6 +1,7 @@
 import '../../../../core/error/result.dart';
 import '../../../../core/network/guarded_request.dart';
 import '../../domain/entities/horse.dart';
+import '../../domain/entities/horse_image.dart';
 import '../../domain/repositories/horse_repository.dart';
 import '../datasources/horse_remote_data_source.dart';
 
@@ -26,4 +27,8 @@ class HorseRepositoryImpl implements HorseRepository {
   @override
   Future<Result<void>> removeFromRegistry(int id) =>
       guardedRequest(() => _remote.removeFromRegistry(id));
+
+  @override
+  Future<Result<void>> uploadImage(int id, HorseImage image) =>
+      guardedRequest(() => _remote.uploadImage(id, image));
 }

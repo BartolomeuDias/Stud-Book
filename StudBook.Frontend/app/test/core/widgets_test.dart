@@ -50,4 +50,66 @@ void main() {
     expect(find.text('Stallion'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('status badge shrinks inside a narrow cell and stays content sized', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 90,
+              child: AppStatusBadge(label: 'Not on ranch', tone: AppTone.neutral),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppStatusBadge)).width, lessThanOrEqualTo(90));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: Align(
+            alignment: Alignment.centerLeft,
+            child: AppStatusBadge(label: 'In registry', tone: AppTone.success),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppStatusBadge)).width, lessThan(240));
+  });
+
+  testWidgets('loading button keeps its label width', (tester) async {
+    const label = 'Show report';
+
+    Future<void> pump(bool loading) {
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: AppButton(label: label, isLoading: loading, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+    }
+
+    await pump(false);
+    final idle = tester.getSize(find.byType(AppButton));
+
+    await pump(true);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppButton)).width, idle.width);
+    expect(find.text(label), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
 }

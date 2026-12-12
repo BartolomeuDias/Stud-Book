@@ -1,0 +1,59 @@
+abstract final class IntegrationStrings {
+  static const title = 'Integrations';
+  static const overline = 'External services';
+  static const subtitle =
+      'Every call stays on this machine. Nothing is charged, posted or delivered.';
+  static const payment = 'Payment';
+  static const notification = 'Notification';
+  static const breed = 'Breed association';
+  static const semen = 'Semen delivery';
+  static const certificate = 'Sample certificate';
+  static const amount = 'Amount';
+  static const currency = 'Currency';
+  static const description = 'Description';
+  static const client = 'Client';
+  static const email = 'Recipient email';
+  static const subject = 'Subject';
+  static const body = 'Message';
+  static const horse = 'Horse';
+  static const registration = 'Registration no.';
+  static const action = 'Action';
+  static const stallion = 'Stallion';
+  static const address = 'Delivery address';
+  static const phone = 'Contact phone';
+  static const run = 'Run demonstration';
+  static const download = 'Download sample';
+  static const sampleSaved =
+      'Sample file downloaded. It is not a real certificate, and nothing was sent out.';
+  static const sampleHint =
+      'A text file named certificate-sample-demo.txt. Not a real certificate.';
+  static const response = 'Last response';
+  static const responseEmpty = 'Run an action to see demoMode, service, status and message.';
+  static const demoMode = 'Demonstration mode';
+  static const service = 'Service';
+  static const status = 'Status';
+  static const message = 'Message';
+  static const yes = 'Yes';
+  static const no = 'No';
+  static const notices = 'Notices kept on the ranch';
+  static const noticesHint = 'The client sees the row here. No email leaves the server.';
+  static const log = 'Call log';
+  static const when = 'When';
+  static const to = 'To';
+  static const detail = 'Detail';
+  static const emptyNotices = 'No demonstration notices yet.';
+  static const emptyLog = 'No calls yet.';
+  static const amountInvalid = 'Enter an amount greater than zero.';
+  static const emailRequired = 'Email and subject are required.';
+  static const addressRequired = 'A delivery address is required.';
+  static const sync = 'sync';
+  static const lookup = 'lookup';
+  static const usd = 'USD';
+  static const defaultAmount = '250';
+  static const defaultDescription = 'Boarding, March';
+  static const defaultEmail = 'client@test.com';
+  static const defaultSubject = 'Your horse has arrived';
+  static const defaultBody = 'This notice stays in the demonstration log. No email is sent.';
+  static const defaultAddress = '12 Ranch Road, Hill Country';
+  static const defaultPhone = '+1 512 555 0148';
+}

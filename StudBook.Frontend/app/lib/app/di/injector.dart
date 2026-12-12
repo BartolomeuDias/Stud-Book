@@ -17,13 +17,38 @@ import '../../features/compatibility_rules/domain/repositories/compatibility_rul
 import '../../features/compatibility_rules/domain/usecases/rule_usecases.dart';
 import '../../features/compatibility_rules/presentation/bloc/rules_bloc.dart';
 import '../../features/horses/data/datasources/horse_remote_data_source.dart';
+import '../../features/horses/data/datasources/placement_remote_data_source.dart';
+import '../../features/horses/data/datasources/record_remote_data_source.dart';
+import '../../features/horses/data/datasources/stallion_history_remote_data_source.dart';
 import '../../features/horses/data/repositories/horse_repository_impl.dart';
+import '../../features/horses/data/repositories/placement_repository_impl.dart';
+import '../../features/horses/data/repositories/record_repository_impl.dart';
+import '../../features/horses/data/repositories/stallion_history_repository_impl.dart';
 import '../../features/horses/domain/entities/horse.dart';
 import '../../features/horses/domain/repositories/horse_repository.dart';
+import '../../features/horses/domain/repositories/placement_repository.dart';
+import '../../features/horses/domain/repositories/record_repository.dart';
+import '../../features/horses/domain/repositories/stallion_history_repository.dart';
 import '../../features/horses/domain/usecases/horse_usecases.dart';
+import '../../features/horses/domain/usecases/placement_usecases.dart';
+import '../../features/horses/domain/usecases/record_usecases.dart';
+import '../../features/horses/domain/usecases/stallion_history_usecases.dart';
 import '../../features/horses/presentation/details/bloc/horse_details_bloc.dart';
+import '../../features/horses/presentation/details/bloc/placements_bloc.dart';
+import '../../features/horses/presentation/details/bloc/records_bloc.dart';
+import '../../features/horses/presentation/details/bloc/stallion_history_bloc.dart';
 import '../../features/horses/presentation/form/bloc/horse_form_bloc.dart';
 import '../../features/horses/presentation/registry/bloc/registry_bloc.dart';
+import '../../features/integrations/data/datasources/integration_remote_data_source.dart';
+import '../../features/integrations/data/repositories/integration_repository_impl.dart';
+import '../../features/integrations/domain/repositories/integration_repository.dart';
+import '../../features/integrations/domain/usecases/integration_usecases.dart';
+import '../../features/integrations/presentation/bloc/integrations_bloc.dart';
+import '../../features/movements/data/datasources/movement_remote_data_source.dart';
+import '../../features/movements/data/repositories/movement_repository_impl.dart';
+import '../../features/movements/domain/repositories/movement_repository.dart';
+import '../../features/movements/domain/usecases/get_movement_report.dart';
+import '../../features/movements/presentation/bloc/movements_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -48,12 +73,65 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton(() => GetHorseUseCase(sl()))
     ..registerLazySingleton(() => SaveHorseUseCase(sl()))
     ..registerLazySingleton(() => RemoveHorseUseCase(sl()))
+    ..registerLazySingleton(() => UploadHorseImageUseCase(sl()))
+    ..registerLazySingleton(() => PlacementRemoteDataSource(sl()))
+    ..registerLazySingleton<PlacementRepository>(() => PlacementRepositoryImpl(sl()))
+    ..registerLazySingleton(() => LoadPlacementBoardUseCase(sl()))
+    ..registerLazySingleton(() => RegisterArrivalUseCase(sl()))
+    ..registerLazySingleton(() => RegisterDepartureUseCase(sl()))
+    ..registerLazySingleton(() => RecordRemoteDataSource(sl()))
+    ..registerLazySingleton<RecordRepository>(() => RecordRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetRecordsUseCase(sl()))
+    ..registerLazySingleton(() => CreateRecordUseCase(sl()))
+    ..registerLazySingleton(() => StallionHistoryRemoteDataSource(sl()))
+    ..registerLazySingleton<StallionHistoryRepository>(() => StallionHistoryRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetStallionHistoryUseCase(sl()))
+    ..registerLazySingleton(() => IntegrationRemoteDataSource(sl()))
+    ..registerLazySingleton<IntegrationRepository>(() => IntegrationRepositoryImpl(sl()))
+    ..registerLazySingleton(() => PayUseCase(sl()))
+    ..registerLazySingleton(() => NotifyUseCase(sl()))
+    ..registerLazySingleton(() => BreedAssociationUseCase(sl()))
+    ..registerLazySingleton(() => SemenDeliveryUseCase(sl()))
+    ..registerLazySingleton(() => GetNoticesUseCase(sl()))
+    ..registerLazySingleton(() => GetStubLogUseCase(sl()))
+    ..registerLazySingleton(() => DownloadSampleCertificateUseCase(sl()))
+    ..registerLazySingleton(() => MovementRemoteDataSource(sl()))
+    ..registerLazySingleton<MovementRepository>(() => MovementRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetMovementReportUseCase(sl()))
     ..registerFactoryParam<RegistryBloc, HorseCategory?, void>(
       (category, _) => RegistryBloc(sl(), initialCategory: category),
     )
     ..registerFactoryParam<HorseDetailsBloc, int, void>(
-      (id, _) => HorseDetailsBloc(horseId: id, getHorse: sl(), removeHorse: sl()),
+      (id, _) =>
+          HorseDetailsBloc(horseId: id, getHorse: sl(), removeHorse: sl(), uploadImage: sl()),
     )
+    ..registerFactoryParam<PlacementsBloc, int, void>(
+      (id, _) => PlacementsBloc(
+        horseId: id,
+        loadBoard: sl(),
+        registerArrival: sl(),
+        registerDeparture: sl(),
+      ),
+    )
+    ..registerFactoryParam<RecordsBloc, int, void>(
+      (id, _) => RecordsBloc(horseId: id, getRecords: sl(), createRecord: sl()),
+    )
+    ..registerFactoryParam<StallionHistoryBloc, int, void>(
+      (id, _) => StallionHistoryBloc(horseId: id, getHistory: sl()),
+    )
+    ..registerFactory(
+      () => IntegrationsBloc(
+        getClients: sl(),
+        getRegistry: sl(),
+        pay: sl(),
+        notify: sl(),
+        breed: sl(),
+        semen: sl(),
+        notices: sl(),
+        log: sl(),
+      ),
+    )
+    ..registerFactory(() => MovementsBloc(sl()))
     ..registerFactoryParam<HorseFormBloc, int?, void>(
       (id, _) => HorseFormBloc(
         horseId: id,
