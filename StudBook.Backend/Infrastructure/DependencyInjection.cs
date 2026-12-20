@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IPlacementRepository, PlacementRepository>();
         services.AddScoped<IHorseRecordRepository, HorseRecordRepository>();
         services.AddScoped<IMatingRepository, MatingRepository>();
+        services.AddScoped<IBreedingRequestRepository, BreedingRequestRepository>();
         services.AddScoped<IStubRepository, StubRepository>();
         return services;
     }

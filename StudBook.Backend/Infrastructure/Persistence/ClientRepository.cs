@@ -11,4 +11,7 @@ public class ClientRepository(StudBookDbContext db) : IClientRepository
             .AsNoTracking()
             .OrderBy(c => c.Name)
             .ToListAsync(cancellationToken);
+
+    public Task<Client?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        db.Clients.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 }

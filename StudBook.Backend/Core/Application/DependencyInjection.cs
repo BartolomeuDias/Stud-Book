@@ -1,5 +1,6 @@
 using Application.Auth;
 using Application.Clients;
+using Application.Services.BreedingRequests;
 using Application.Services.CompatibilityRules;
 using Application.Services.Horses;
 using Application.Services.Placements;
@@ -18,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ICompatibilityRuleService, CompatibilityRuleService>();
         services.AddScoped<IPairCheckService, PairCheckService>();
+        services.AddScoped<IBreedingRequestService, BreedingRequestService>();
         services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IHorseRecordService, HorseRecordService>();
         services.AddScoped<IStallionHistoryService, StallionHistoryService>();

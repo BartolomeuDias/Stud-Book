@@ -22,6 +22,55 @@ namespace StudBook.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("StudBook.Domain.BreedingRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MareId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<int>("StallionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("MareId");
+
+                    b.HasIndex("StallionId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("BreedingRequests", t =>
+                        {
+                            t.HasCheckConstraint("CK_BreedingRequests_DistinctHorses", "\"StallionId\" <> \"MareId\"");
+
+                            t.HasCheckConstraint("CK_BreedingRequests_Period", "\"PeriodEnd\" >= \"PeriodStart\"");
+                        });
+                });
+
             modelBuilder.Entity("StudBook.Domain.Client", b =>
                 {
                     b.Property<int>("Id")
@@ -432,6 +481,33 @@ namespace StudBook.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("StudBook.Domain.BreedingRequest", b =>
+                {
+                    b.HasOne("StudBook.Domain.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudBook.Domain.Horse", "Mare")
+                        .WithMany()
+                        .HasForeignKey("MareId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudBook.Domain.Horse", "Stallion")
+                        .WithMany()
+                        .HasForeignKey("StallionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Mare");
+
+                    b.Navigation("Stallion");
                 });
 
             modelBuilder.Entity("StudBook.Domain.Client", b =>

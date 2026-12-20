@@ -12,6 +12,7 @@ public class StudBookDbContext(DbContextOptions<StudBookDbContext> options) : Db
     public DbSet<CompatibilityRule> CompatibilityRules => Set<CompatibilityRule>();
     public DbSet<HorseRecord> HorseRecords => Set<HorseRecord>();
     public DbSet<Mating> Matings => Set<Mating>();
+    public DbSet<BreedingRequest> BreedingRequests => Set<BreedingRequest>();
     public DbSet<ServiceStubLogEntry> ServiceStubLogs => Set<ServiceStubLogEntry>();
     public DbSet<DemoNotification> DemoNotifications => Set<DemoNotification>();
  

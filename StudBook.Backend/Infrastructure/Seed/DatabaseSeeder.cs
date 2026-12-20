@@ -80,7 +80,7 @@ public class DatabaseSeeder(StudBookDbContext db)
         {
             typeof(User), typeof(Client), typeof(Location),
             typeof(Horse), typeof(HorsePlacement), typeof(CompatibilityRule),
-            typeof(HorseRecord), typeof(Mating)
+            typeof(HorseRecord), typeof(Mating), typeof(BreedingRequest)
         };
 
         foreach (var type in entityTypes)
