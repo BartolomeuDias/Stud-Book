@@ -13,6 +13,8 @@ namespace Infrastructure.Persistence
             var query = db.Horses
                 .AsNoTracking()
                 .Include(h => h.OwnerClient)
+                .Include(h => h.Placements.Where(p => p.LeftOn == null))
+                    .ThenInclude(p => p.Location)
                 .Where(h => h.IsActive && h.Category != HorseCategory.Ancestor);
 
             if (category.HasValue)

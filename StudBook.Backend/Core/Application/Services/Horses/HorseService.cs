@@ -11,7 +11,7 @@ namespace Application.Services.Horses
             CancellationToken cancellationToken = default)
         {
             var list = await horses.ListActiveAsync(category, cancellationToken);
-            return list.Select(HorseListItemDto.From).ToList();
+            return list.Select(h => HorseListItemDto.From(h, OpenPlacement(h))).ToList();
         }
 
         public async Task<HorseCardDto?> GetCardAsync(
@@ -258,5 +258,16 @@ namespace Application.Services.Horses
 
             return true;
         }
+
+        /// <summary>
+        /// Открытое размещение — то же правило, что у карточки: LeftOn пустой,
+        /// при нескольких записях берётся последняя по дате прибытия и id.
+        /// </summary>
+        private static HorsePlacement? OpenPlacement(Horse horse) =>
+            horse.Placements
+                .Where(p => p.LeftOn is null)
+                .OrderByDescending(p => p.ArrivedOn)
+                .ThenByDescending(p => p.Id)
+                .FirstOrDefault();
     }
 }

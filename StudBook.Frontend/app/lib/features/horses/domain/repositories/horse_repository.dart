@@ -1,5 +1,6 @@
 import '../../../../core/error/result.dart';
 import '../entities/horse.dart';
+import '../entities/horse_image.dart';
 
 abstract interface class HorseRepository {
   Future<Result<List<HorseSummary>>> getRegistry();
@@ -11,4 +12,6 @@ abstract interface class HorseRepository {
   Future<Result<HorseDetails>> updateHorse(int id, HorseDraft draft);
 
   Future<Result<void>> removeFromRegistry(int id);
+
+  Future<Result<void>> uploadImage(int id, HorseImage image);
 }

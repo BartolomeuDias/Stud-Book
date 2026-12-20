@@ -8,9 +8,17 @@ import '../../features/auth/domain/entities/user.dart';
 import '../../features/auth/presentation/bloc/session_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/client_home/presentation/pages/client_home_page.dart';
+import '../../features/integrations/presentation/bloc/integrations_bloc.dart';
+import '../../features/integrations/presentation/pages/integrations_page.dart';
+import '../../features/movements/domain/entities/movement_report.dart';
+import '../../features/movements/presentation/bloc/movements_bloc.dart';
+import '../../features/movements/presentation/pages/movements_page.dart';
 import '../../features/compatibility_rules/presentation/bloc/rules_bloc.dart';
 import '../../features/compatibility_rules/presentation/pages/rules_page.dart';
 import '../../features/horses/presentation/details/bloc/horse_details_bloc.dart';
+import '../../features/horses/presentation/details/bloc/placements_bloc.dart';
+import '../../features/horses/presentation/details/bloc/records_bloc.dart';
+import '../../features/horses/presentation/details/bloc/stallion_history_bloc.dart';
 import '../../features/horses/presentation/details/pages/horse_details_page.dart';
 import '../../features/horses/presentation/form/bloc/horse_form_bloc.dart';
 import '../../features/horses/presentation/form/pages/horse_form_page.dart';
@@ -23,7 +31,12 @@ import 'app_page_transition.dart';
 import 'app_routes.dart';
 
 GoRouter createRouter(SessionBloc session) {
-  const staffPrefixes = [AppRoutes.registry, AppRoutes.rules];
+  const staffPrefixes = [
+    AppRoutes.registry,
+    AppRoutes.rules,
+    AppRoutes.movements,
+    AppRoutes.integrations,
+  ];
 
   return GoRouter(
     initialLocation: AppRoutes.root,
@@ -85,15 +98,29 @@ GoRouter createRouter(SessionBloc session) {
           ),
           GoRoute(
             path: AppRoutes.horsePattern,
-            pageBuilder: (context, state) => AppTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) =>
-                    sl<HorseDetailsBloc>(param1: _horseId(state))
-                      ..add(const HorseDetailsRequested()),
-                child: const HorseDetailsPage(),
-              ),
-            ),
+            pageBuilder: (context, state) {
+              final id = _horseId(state);
+              return AppTransitionPage(
+                state: state,
+                child: MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (_) =>
+                          sl<HorseDetailsBloc>(param1: id)..add(const HorseDetailsRequested()),
+                    ),
+                    BlocProvider(
+                      create: (_) =>
+                          sl<PlacementsBloc>(param1: id)..add(const PlacementsRequested()),
+                    ),
+                    BlocProvider(
+                      create: (_) => sl<RecordsBloc>(param1: id)..add(const RecordsRequested()),
+                    ),
+                    BlocProvider(create: (_) => sl<StallionHistoryBloc>(param1: id)),
+                  ],
+                  child: const HorseDetailsPage(),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.horseEditPattern,
@@ -113,6 +140,32 @@ GoRouter createRouter(SessionBloc session) {
               child: BlocProvider(
                 create: (_) => sl<RulesBloc>()..add(const RulesRequested()),
                 child: const RulesPage(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.movements,
+            pageBuilder: (context, state) => AppTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (_) => sl<MovementsBloc>()
+                  ..add(
+                    MovementsRequested(
+                      from: MovementPeriods.springFrom,
+                      to: MovementPeriods.springTo,
+                    ),
+                  ),
+                child: const MovementsPage(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.integrations,
+            pageBuilder: (context, state) => AppTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (_) => sl<IntegrationsBloc>()..add(const IntegrationsRequested()),
+                child: const IntegrationsPage(),
               ),
             ),
           ),

@@ -7,6 +7,8 @@ abstract final class AppRoutes {
   static const registry = '/registry';
   static const horseNew = '/registry/new';
   static const rules = '/rules';
+  static const movements = '/movements';
+  static const integrations = '/integrations';
   static const client = '/client';
 
   static const horseIdParam = 'id';

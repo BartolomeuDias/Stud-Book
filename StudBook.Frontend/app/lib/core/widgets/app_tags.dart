@@ -42,26 +42,50 @@ class AppStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.tags;
     final colors = context.status.of(tone);
-    return Container(
-      height: theme.badgeHeight,
-      padding: theme.badgePadding,
-      decoration: BoxDecoration(
-        color: colors.container,
-        borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: theme.dotGap,
-        children: [
-          Container(
-            width: theme.dotSize,
-            height: theme.dotSize,
-            decoration: BoxDecoration(color: colors.onContainer, shape: BoxShape.circle),
-          ),
-          Text(label, style: theme.badgeTextStyle.copyWith(color: colors.onContainer)),
-        ],
-      ),
+    final text = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: theme.badgeTextStyle.copyWith(color: colors.onContainer),
     );
+    final dot = Container(
+      width: theme.dotSize,
+      height: theme.dotSize,
+      decoration: BoxDecoration(color: colors.onContainer, shape: BoxShape.circle),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          height: theme.badgeHeight,
+          padding: theme.badgePadding,
+          decoration: BoxDecoration(
+            color: colors.container,
+            borderRadius: BorderRadius.circular(AppRadius.full),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.dotGap,
+            children: [
+              dot,
+              if (constraints.maxWidth.isFinite) Flexible(child: text) else text,
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class DemonstrationBadge extends StatelessWidget {
+  const DemonstrationBadge({super.key});
+
+  static const label = 'Demonstration mode';
+
+  @override
+  Widget build(BuildContext context) {
+    return const AppStatusBadge(label: label, tone: AppTone.warning);
   }
 }
 

@@ -21,6 +21,12 @@ abstract final class HorseCodec {
   static HorseSex sex(String value) =>
       _sexes[value] ?? (throw FormatException('Unknown sex: $value'));
 
+  static LocationKind? locationKind(String? value) => switch (value) {
+    'Stall' => LocationKind.stall,
+    'Paddock' => LocationKind.paddock,
+    _ => null,
+  };
+
   static String encodeCategory(HorseCategory value) =>
       _categories.entries.firstWhere((entry) => entry.value == value).key;
 
@@ -50,6 +56,10 @@ abstract final class _Keys {
   static const paternalGranddam = 'paternalGranddam';
   static const maternalGrandsire = 'maternalGrandsire';
   static const maternalGranddam = 'maternalGranddam';
+  static const imageUrl = 'imageUrl';
+  static const currentLocationName = 'currentLocationName';
+  static const currentLocationType = 'currentLocationType';
+  static const isOnRanch = 'isOnRanch';
 }
 
 abstract final class HorseModels {
@@ -63,6 +73,9 @@ abstract final class HorseModels {
     dateOfBirth: AppDateFormat.parseApi(json[_Keys.dateOfBirth] as String?),
     registrationNumber: json[_Keys.registrationNumber] as String?,
     ownerName: json[_Keys.ownerName] as String?,
+    currentLocationName: json[_Keys.currentLocationName] as String?,
+    currentLocationType: HorseCodec.locationKind(json[_Keys.currentLocationType] as String?),
+    isOnRanch: json[_Keys.isOnRanch] as bool? ?? false,
   );
 
   static HorseDetails detailsFromJson(Map<String, dynamic> json) => HorseDetails(
@@ -78,6 +91,7 @@ abstract final class HorseModels {
     registrationNumber: json[_Keys.registrationNumber] as String?,
     ownerClientId: json[_Keys.ownerClientId] as int?,
     ownerName: json[_Keys.ownerName] as String?,
+    imageUrl: json[_Keys.imageUrl] as String?,
     pedigree: _pedigree(json[_Keys.pedigree] as Map<String, dynamic>?),
   );
 

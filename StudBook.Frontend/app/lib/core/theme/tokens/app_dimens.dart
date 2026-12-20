@@ -78,6 +78,8 @@ abstract final class AppSizes {
   static const double numberFieldWidth = 96;
   static const double sourceFieldWidth = 200;
   static const double searchFieldMaxWidth = 420;
+  static const double portraitWidth = 220;
+  static const double portraitHeight = 280;
   static const double progressStroke = 2;
   static const double progress = 20;
 }

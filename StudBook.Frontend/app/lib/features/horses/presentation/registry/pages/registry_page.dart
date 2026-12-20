@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/app_routes.dart';
+import '../../../../../core/theme/extensions/status_colors.dart';
 import '../../../../../core/theme/theme_context.dart';
 import '../../../../../core/theme/tokens/app_dimens.dart';
 import '../../../../../core/utils/date_format.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_fade_through_switcher.dart';
 import '../../../../../core/widgets/app_field.dart';
 import '../../../../../core/widgets/app_page.dart';
 import '../../../../../core/widgets/app_state_views.dart';
@@ -72,13 +72,7 @@ class RegistryPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppFadeThroughSwitcher(
-                  child: _RegistryBody(
-                    key: ValueKey((state.category, state.status)),
-                    state: state,
-                    onAdd: () => _openForm(context),
-                  ),
-                ),
+                _RegistryBody(state: state, onAdd: () => _openForm(context)),
               ],
             ),
           ],
@@ -95,7 +89,7 @@ class RegistryPage extends StatelessWidget {
 }
 
 class _RegistryBody extends StatelessWidget {
-  const _RegistryBody({super.key, required this.state, required this.onAdd});
+  const _RegistryBody({required this.state, required this.onAdd});
 
   final RegistryState state;
   final VoidCallback onAdd;
@@ -136,10 +130,11 @@ class _RegistryBody extends StatelessWidget {
 class _RegistryTable extends StatelessWidget {
   const _RegistryTable({required this.horses, required this.total});
 
-  static const _nameFlex = 5;
+  static const _nameFlex = 4;
   static const _categoryFlex = 3;
-  static const _breedFlex = 4;
-  static const _ownerFlex = 4;
+  static const _breedFlex = 3;
+  static const _ownerFlex = 3;
+  static const _nowFlex = 3;
   static const _foaledFlex = 2;
 
   final List<HorseSummary> horses;
@@ -153,6 +148,7 @@ class _RegistryTable extends StatelessWidget {
         AppTableColumn(label: HorseStrings.columnCategory, flex: _categoryFlex),
         AppTableColumn(label: HorseStrings.columnBreed, flex: _breedFlex),
         AppTableColumn(label: HorseStrings.columnOwner, flex: _ownerFlex),
+        AppTableColumn(label: HorseStrings.columnNow, flex: _nowFlex),
         AppTableColumn(label: HorseStrings.columnFoaled, flex: _foaledFlex),
         AppTableColumn(label: '', width: AppSizes.rowActionsWidth),
       ],
@@ -185,6 +181,22 @@ class _RegistryTable extends StatelessWidget {
                     : HorseStrings.orNone(horse.ownerName),
                 overflow: TextOverflow.ellipsis,
               ),
+              horse.isOnRanch
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          HorseStrings.orNone(horse.currentLocationName),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (horse.currentLocationType != null)
+                          Text(
+                            HorseStrings.locationKind(horse.currentLocationType!),
+                            style: context.text.bodySmall,
+                          ),
+                      ],
+                    )
+                  : const AppStatusBadge(label: HorseStrings.notOnRanch, tone: AppTone.neutral),
               Text(
                 horse.dateOfBirth == null
                     ? HorseStrings.none

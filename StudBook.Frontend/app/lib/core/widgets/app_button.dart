@@ -13,6 +13,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.icon,
     this.isLoading = false,
+    this.selected = false,
   });
 
   const AppButton.secondary({
@@ -21,7 +22,8 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
-  }) : variant = AppButtonVariant.secondary;
+  }) : variant = AppButtonVariant.secondary,
+       selected = false;
 
   const AppButton.tertiary({
     super.key,
@@ -29,7 +31,8 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
-  }) : variant = AppButtonVariant.tertiary;
+  }) : variant = AppButtonVariant.tertiary,
+       selected = false;
 
   const AppButton.destructive({
     super.key,
@@ -37,7 +40,8 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
-  }) : variant = AppButtonVariant.destructive;
+  }) : variant = AppButtonVariant.destructive,
+       selected = false;
 
   const AppButton.small({
     super.key,
@@ -45,6 +49,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
+    this.selected = false,
   }) : variant = AppButtonVariant.small;
 
   final String label;
@@ -52,6 +57,7 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final IconData? icon;
   final bool isLoading;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -61,29 +67,18 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.secondary => styles.secondary,
       AppButtonVariant.tertiary => styles.tertiary,
       AppButtonVariant.destructive => styles.destructive,
-      AppButtonVariant.small => styles.secondarySmall,
+      AppButtonVariant.small => selected ? styles.primarySmall : styles.secondarySmall,
     };
-    final leading = isLoading
-        ? SizedBox.square(
-            dimension: styles.iconSize,
-            child: Builder(
-              builder: (context) => CircularProgressIndicator(
-                strokeWidth: AppSizes.progressStroke,
-                color: IconTheme.of(context).color,
-              ),
-            ),
-          )
-        : icon == null
-        ? null
-        : Icon(icon, size: styles.iconSize);
-
     return TextButton(
       style: style,
-      onPressed: isLoading ? null : onPressed,
+      onPressed: isLoading ? () {} : onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: styles.iconGap,
-        children: [?leading, Text(label)],
+        children: [
+          if (icon != null) Icon(icon, size: styles.iconSize),
+          Text(label),
+        ],
       ),
     );
   }

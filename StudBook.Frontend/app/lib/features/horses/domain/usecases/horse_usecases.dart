@@ -1,6 +1,7 @@
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
 import '../entities/horse.dart';
+import '../entities/horse_image.dart';
 import '../repositories/horse_repository.dart';
 
 class GetRegistryUseCase implements UseCase<List<HorseSummary>, NoParams> {
@@ -49,4 +50,21 @@ class RemoveHorseUseCase implements UseCase<void, int> {
 
   @override
   Future<Result<void>> call(int id) => _repository.removeFromRegistry(id);
+}
+
+class UploadHorseImageParams {
+  const UploadHorseImageParams({required this.id, required this.image});
+
+  final int id;
+  final HorseImage image;
+}
+
+class UploadHorseImageUseCase implements UseCase<void, UploadHorseImageParams> {
+  const UploadHorseImageUseCase(this._repository);
+
+  final HorseRepository _repository;
+
+  @override
+  Future<Result<void>> call(UploadHorseImageParams params) =>
+      _repository.uploadImage(params.id, params.image);
 }

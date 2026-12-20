@@ -34,6 +34,25 @@ void main() {
     expect(horse.dateOfBirth, DateTime(2014, 4, 2));
     expect(horse.pedigree.sire?.name, 'Mesa Cat Doc');
     expect(horse.pedigree.dam, isNull);
+    expect(horse.imageUrl, isNull);
+  });
+
+  test('parses the current place on a registry row', () {
+    final horse = HorseModels.summaryFromJson({
+      'id': 1,
+      'name': 'Iron Duke',
+      'category': 'OwnStallion',
+      'sex': 'Stallion',
+      'breed': 'Quarter Horse',
+      'color': 'Bay',
+      'currentLocationName': 'North stall',
+      'currentLocationType': 'Stall',
+      'isOnRanch': true,
+    });
+
+    expect(horse.isOnRanch, isTrue);
+    expect(horse.currentLocationName, 'North stall');
+    expect(horse.currentLocationType, LocationKind.stall);
   });
 
   test('drops the owner for own stallions when serialising a draft', () {

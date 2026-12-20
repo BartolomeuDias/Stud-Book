@@ -4,6 +4,8 @@ enum HorseCategory { ownStallion, managedStallion, clientHorse, ancestor }
 
 enum HorseSex { stallion, mare, gelding }
 
+enum LocationKind { stall, paddock }
+
 extension HorseCategoryRules on HorseCategory {
   static const registry = [
     HorseCategory.ownStallion,
@@ -13,6 +15,27 @@ extension HorseCategoryRules on HorseCategory {
 
   bool get requiresOwner =>
       this == HorseCategory.managedStallion || this == HorseCategory.clientHorse;
+
+  bool get hasStallionReport =>
+      this == HorseCategory.ownStallion || this == HorseCategory.managedStallion;
+}
+
+abstract final class HorseImageRules {
+  static const maxBytes = 5 * 1024 * 1024;
+
+  static const _types = {
+    'jpg': 'image/jpeg',
+    'jpeg': 'image/jpeg',
+    'png': 'image/png',
+    'webp': 'image/webp',
+    'gif': 'image/gif',
+  };
+
+  static String? contentTypeFor(String filename) {
+    final dot = filename.lastIndexOf('.');
+    if (dot < 0 || dot == filename.length - 1) return null;
+    return _types[filename.substring(dot + 1).toLowerCase()];
+  }
 }
 
 class HorseSummary extends Equatable {
@@ -26,6 +49,9 @@ class HorseSummary extends Equatable {
     this.dateOfBirth,
     this.registrationNumber,
     this.ownerName,
+    this.currentLocationName,
+    this.currentLocationType,
+    this.isOnRanch = false,
   });
 
   final int id;
@@ -37,6 +63,9 @@ class HorseSummary extends Equatable {
   final DateTime? dateOfBirth;
   final String? registrationNumber;
   final String? ownerName;
+  final String? currentLocationName;
+  final LocationKind? currentLocationType;
+  final bool isOnRanch;
 
   @override
   List<Object?> get props => [
@@ -49,6 +78,9 @@ class HorseSummary extends Equatable {
     dateOfBirth,
     registrationNumber,
     ownerName,
+    currentLocationName,
+    currentLocationType,
+    isOnRanch,
   ];
 }
 
@@ -116,6 +148,7 @@ class HorseDetails extends Equatable {
     this.registrationNumber,
     this.ownerClientId,
     this.ownerName,
+    this.imageUrl,
   });
 
   final int id;
@@ -131,6 +164,7 @@ class HorseDetails extends Equatable {
   final String? registrationNumber;
   final int? ownerClientId;
   final String? ownerName;
+  final String? imageUrl;
 
   @override
   List<Object?> get props => [
@@ -147,6 +181,7 @@ class HorseDetails extends Equatable {
     registrationNumber,
     ownerClientId,
     ownerName,
+    imageUrl,
   ];
 }
 
