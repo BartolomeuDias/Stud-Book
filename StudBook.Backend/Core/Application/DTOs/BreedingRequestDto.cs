@@ -2,7 +2,7 @@ using StudBook.Domain;
 
 namespace Application.DTOs;
 
-/// <summary>Заявка на случку (CL-01, CL-02).</summary>
+/// <summary>Заявка на случку (CL-01, CL-02, OW-16).</summary>
 public record BreedingRequestDto(
     int Id,
     int ClientId,

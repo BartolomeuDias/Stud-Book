@@ -60,4 +60,12 @@ public class BreedingRequestService(
         created.Stallion = stallion;
         return BreedingRequestDto.From(created);
     }
+
+    public async Task<IReadOnlyList<BreedingRequestDto>> ListAsync(
+        BreedingRequestStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        var list = await requests.ListAsync(status, cancellationToken);
+        return list.Select(BreedingRequestDto.From).ToList();
+    }
 }

@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using StudBook.Domain;
 
 namespace Infrastructure.Persistence;
@@ -12,5 +13,25 @@ public class BreedingRequestRepository(StudBookDbContext db) : IBreedingRequestR
         db.BreedingRequests.Add(request);
         await db.SaveChangesAsync(cancellationToken);
         return request;
+    }
+
+    public async Task<IReadOnlyList<BreedingRequest>> ListAsync(
+        BreedingRequestStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = db.BreedingRequests
+            .AsNoTracking()
+            .Include(r => r.Client)
+            .Include(r => r.Mare)
+            .Include(r => r.Stallion)
+            .AsQueryable();
+
+        if (status.HasValue)
+            query = query.Where(r => r.Status == status.Value);
+
+        return await query
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .ToListAsync(cancellationToken);
     }
 }
