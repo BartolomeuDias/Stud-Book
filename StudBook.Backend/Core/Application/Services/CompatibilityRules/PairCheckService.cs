@@ -48,10 +48,15 @@ public class PairCheckService(
             if (!await FailsAsync(rule, stallion, mare, plannedOn, cancellationToken))
                 continue;
 
-            return Result(stallion, mare, plannedOn, allowed: false, rule.Code, rule.DenialMessage);
+            var kinshipDetail = rule.Code == CloseKin
+                ? DescribeCloseKin(stallion, mare, rule.Threshold ?? 2)
+                : null;
+
+            return Result(
+                stallion, mare, plannedOn, allowed: false, rule.Code, rule.DenialMessage, kinshipDetail);
         }
 
-        return Result(stallion, mare, plannedOn, allowed: true, null, null);
+        return Result(stallion, mare, plannedOn, allowed: true, null, null, null);
     }
 
     private async Task<bool> FailsAsync(
@@ -91,6 +96,58 @@ public class PairCheckService(
             return true;
         return false;
     }
+
+    /// <summary>
+    /// Конкретная связь для экрана проверки. Общий текст правила остаётся в reason.
+    /// </summary>
+    internal static string? DescribeCloseKin(Horse stallion, Horse mare, int generations)
+    {
+        if (mare.SireId == stallion.Id)
+            return $"{stallion.Name} is the sire of {mare.Name}.";
+        if (mare.DamId == stallion.Id)
+            return $"{stallion.Name} is the dam of {mare.Name}.";
+        if (stallion.SireId == mare.Id)
+            return $"{mare.Name} is the sire of {stallion.Name}.";
+        if (stallion.DamId == mare.Id)
+            return $"{mare.Name} is the dam of {stallion.Name}.";
+
+        if (generations >= 2)
+        {
+            var grand = DescribeGrandparent(stallion, mare) ?? DescribeGrandparent(mare, stallion);
+            if (grand is not null)
+                return grand;
+        }
+
+        var sameSire = stallion.SireId is int sire && sire == mare.SireId;
+        var sameDam = stallion.DamId is int dam && dam == mare.DamId;
+        if (sameSire && sameDam)
+        {
+            return $"Full siblings: same sire ({ParentName(stallion.Sire, stallion.SireId)}) and same dam ({ParentName(stallion.Dam, stallion.DamId)}).";
+        }
+
+        if (sameSire)
+            return $"Half siblings through the sire {ParentName(stallion.Sire, stallion.SireId)}.";
+        if (sameDam)
+            return $"Half siblings through the dam {ParentName(stallion.Dam, stallion.DamId)}.";
+
+        return null;
+    }
+
+    private static string? DescribeGrandparent(Horse ancestor, Horse descendant)
+    {
+        if (descendant.Sire?.SireId == ancestor.Id)
+            return $"{ancestor.Name} is the paternal grandsire of {descendant.Name}.";
+        if (descendant.Sire?.DamId == ancestor.Id)
+            return $"{ancestor.Name} is the paternal granddam of {descendant.Name}.";
+        if (descendant.Dam?.SireId == ancestor.Id)
+            return $"{ancestor.Name} is the maternal grandsire of {descendant.Name}.";
+        if (descendant.Dam?.DamId == ancestor.Id)
+            return $"{ancestor.Name} is the maternal granddam of {descendant.Name}.";
+        return null;
+    }
+
+    private static string ParentName(Horse? parent, int? parentId) =>
+        parent?.Name ?? $"id {parentId}";
 
     private static bool IsParent(Horse child, Horse parent) =>
         child.SireId == parent.Id || child.DamId == parent.Id;
@@ -148,7 +205,8 @@ public class PairCheckService(
         DateOnly plannedOn,
         bool allowed,
         string? ruleCode,
-        string? reason) =>
+        string? reason,
+        string? kinshipDetail) =>
         new(
             stallion.Id,
             stallion.Name,
@@ -157,5 +215,6 @@ public class PairCheckService(
             plannedOn.ToString("yyyy-MM-dd"),
             allowed,
             ruleCode,
-            string.IsNullOrWhiteSpace(reason) ? null : reason);
+            string.IsNullOrWhiteSpace(reason) ? null : reason,
+            string.IsNullOrWhiteSpace(kinshipDetail) ? null : kinshipDetail);
 }
