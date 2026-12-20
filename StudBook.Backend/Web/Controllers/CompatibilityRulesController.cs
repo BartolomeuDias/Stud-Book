@@ -6,8 +6,39 @@ namespace Web.Controllers;
 
 [ApiController]
 [Route("api/compatibility-rules")]
-public class CompatibilityRulesController(ICompatibilityRuleService rules) : ControllerBase
+public class CompatibilityRulesController(
+    ICompatibilityRuleService rules,
+    IPairCheckService pairCheck) : ControllerBase
 {
+    /// <summary>
+    /// Проверить пару на дату (OW-13, OW-14).
+    /// Активные правила идут по приоритету. Первое сработавшее даёт ruleCode и reason.
+    /// </summary>
+    [HttpGet("check")]
+    public async Task<IActionResult> Check(
+        [FromQuery] int stallionId,
+        [FromQuery] int mareId,
+        [FromQuery] string? plannedOn,
+        CancellationToken cancellationToken = default)
+    {
+        if (!DateOnly.TryParse(plannedOn, out var date))
+            return BadRequest(new { error = "plannedOn: ожидается yyyy-MM-dd." });
+
+        try
+        {
+            var result = await pairCheck.CheckAsync(stallionId, mareId, date, cancellationToken);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     /// <summary>Единая таблица правил допустимости пар (OW-15).</summary>
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken cancellationToken = default)

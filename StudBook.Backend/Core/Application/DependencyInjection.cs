@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IHorseService, HorseService>();
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ICompatibilityRuleService, CompatibilityRuleService>();
+        services.AddScoped<IPairCheckService, PairCheckService>();
         services.AddScoped<IPlacementService, PlacementService>();
         services.AddScoped<IHorseRecordService, HorseRecordService>();
         services.AddScoped<IStallionHistoryService, StallionHistoryService>();

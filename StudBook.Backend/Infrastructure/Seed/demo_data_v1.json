@@ -1088,6 +1088,76 @@
       "notes": "Shoulder scrape resolved.",
       "validUntil": null,
       "createdAt": "2026-05-22T15:00:00Z"
+    },
+    {
+      "id": 8,
+      "horseId": 32,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Daisy Belle is ready for the 2026 season.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 9,
+      "horseId": 35,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Luna Star is ready for the 2026 season.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 10,
+      "horseId": 36,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Amber Light is ready for the 2026 season.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 11,
+      "horseId": 37,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Willow Creek is ready for the 2026 season.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 12,
+      "horseId": 33,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Prairie Rose is ready, so a denial is kinship rather than readiness.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 13,
+      "horseId": 34,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Sage Blossom is ready, so a denial is kinship rather than readiness.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
+    },
+    {
+      "id": 14,
+      "horseId": 41,
+      "type": "Readiness",
+      "recordedOn": "2026-02-01",
+      "summary": "Ready",
+      "notes": "Control pair: Honey Bay is ready, so a denial is kinship rather than readiness.",
+      "validUntil": "2026-07-31",
+      "createdAt": "2026-02-01T15:00:00Z"
     }
   ],
   "matings": [
