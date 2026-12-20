@@ -65,10 +65,33 @@ public class BreedingRequestService(
 
     public async Task<IReadOnlyList<BreedingRequestDto>> ListAsync(
         BreedingRequestStatus? status = null,
+        int? clientId = null,
         CancellationToken cancellationToken = default)
     {
-        var list = await requests.ListAsync(status, cancellationToken);
+        if (clientId.HasValue)
+        {
+            _ = await clients.GetByIdAsync(clientId.Value, cancellationToken)
+                ?? throw new KeyNotFoundException($"Клиент id={clientId.Value} не найден.");
+        }
+
+        var list = await requests.ListAsync(status, clientId, cancellationToken);
         return list.Select(BreedingRequestDto.From).ToList();
+    }
+
+    public async Task<BreedingRequestDto?> GetAsync(
+        int id,
+        int? clientId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await requests.GetByIdAsync(id, cancellationToken);
+        if (request is null)
+            return null;
+
+        // Клиент видит только свою заявку. Чужая для него не существует.
+        if (clientId.HasValue && request.ClientId != clientId.Value)
+            return null;
+
+        return BreedingRequestDto.From(request);
     }
 
     public async Task<BreedingRequestDto> AcceptAsync(

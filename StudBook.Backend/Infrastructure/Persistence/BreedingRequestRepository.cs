@@ -17,6 +17,7 @@ public class BreedingRequestRepository(StudBookDbContext db) : IBreedingRequestR
 
     public async Task<IReadOnlyList<BreedingRequest>> ListAsync(
         BreedingRequestStatus? status = null,
+        int? clientId = null,
         CancellationToken cancellationToken = default)
     {
         var query = db.BreedingRequests
@@ -29,11 +30,24 @@ public class BreedingRequestRepository(StudBookDbContext db) : IBreedingRequestR
         if (status.HasValue)
             query = query.Where(r => r.Status == status.Value);
 
+        if (clientId.HasValue)
+            query = query.Where(r => r.ClientId == clientId.Value);
+
         return await query
             .OrderByDescending(r => r.CreatedAt)
             .ThenByDescending(r => r.Id)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<BreedingRequest?> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default) =>
+        db.BreedingRequests
+            .AsNoTracking()
+            .Include(r => r.Client)
+            .Include(r => r.Mare)
+            .Include(r => r.Stallion)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
     public Task<BreedingRequest?> GetTrackedByIdAsync(
         int id,

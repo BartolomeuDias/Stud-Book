@@ -8,9 +8,17 @@ public interface IBreedingRequestRepository
         BreedingRequest request,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Все заявки, новые сверху. status == null — без фильтра.</summary>
+    /// <summary>
+    /// Заявки, новые сверху.
+    /// status и clientId == null — без соответствующего фильтра.
+    /// </summary>
     Task<IReadOnlyList<BreedingRequest>> ListAsync(
         BreedingRequestStatus? status = null,
+        int? clientId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<BreedingRequest?> GetByIdAsync(
+        int id,
         CancellationToken cancellationToken = default);
 
     Task<BreedingRequest?> GetTrackedByIdAsync(

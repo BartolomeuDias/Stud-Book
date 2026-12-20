@@ -11,12 +11,14 @@ public class BreedingRequestsController(IBreedingRequestService requests) : Cont
 {
     /// <summary>
     /// Входящие заявки клиентов и их статусы (OW-16).
-    /// Без параметра — все заявки, новые сверху.
+    /// clientId — история и статусы заявок этого клиента (CL-05, CL-06).
+    /// Без параметров — все заявки, новые сверху.
     /// status=Pending|Accepted|Rejected — фильтр.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery] string? status = null,
+        [FromQuery] int? clientId = null,
         CancellationToken cancellationToken = default)
     {
         BreedingRequestStatus? parsed = null;
@@ -32,8 +34,29 @@ public class BreedingRequestsController(IBreedingRequestService requests) : Cont
             parsed = value;
         }
 
-        var items = await requests.ListAsync(parsed, cancellationToken);
-        return Ok(items);
+        try
+        {
+            var items = await requests.ListAsync(parsed, clientId, cancellationToken);
+            return Ok(items);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    /// <summary>
+    /// Статус одной заявки (CL-05).
+    /// clientId ограничивает ответ заявками этого клиента.
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Get(
+        int id,
+        [FromQuery] int? clientId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var item = await requests.GetAsync(id, clientId, cancellationToken);
+        return item is null ? NotFound() : Ok(item);
     }
 
     /// <summary>
