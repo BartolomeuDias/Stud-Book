@@ -72,4 +72,56 @@ public class BreedingRequestsController(IBreedingRequestService requests) : Cont
             return BadRequest(new { error = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Принять заявку после проверки пары (OW-17).
+    /// Проверка идёт на дату PeriodStart. Если пара запрещена, заявка остаётся Pending.
+    /// </summary>
+    [HttpPost("{id:int}/accept")]
+    public async Task<IActionResult> Accept(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var item = await requests.AcceptAsync(id, cancellationToken);
+            return Ok(item);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (PairDeniedException ex)
+        {
+            return BadRequest(new { error = ex.Message, ruleCode = ex.RuleCode });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Отклонить заявку после проверки пары (OW-17).
+    /// Если reason пустой, сохраняется причина запрета из проверки.
+    /// Если пара допустима, reason обязателен.
+    /// </summary>
+    [HttpPost("{id:int}/reject")]
+    public async Task<IActionResult> Reject(
+        int id,
+        [FromBody] RejectBreedingRequest? body,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var item = await requests.RejectAsync(id, body?.Reason, cancellationToken);
+            return Ok(item);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
 }

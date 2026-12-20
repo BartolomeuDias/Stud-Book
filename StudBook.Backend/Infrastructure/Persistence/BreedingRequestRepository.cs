@@ -34,4 +34,18 @@ public class BreedingRequestRepository(StudBookDbContext db) : IBreedingRequestR
             .ThenByDescending(r => r.Id)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<BreedingRequest?> GetTrackedByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default) =>
+        db.BreedingRequests
+            .Include(r => r.Client)
+            .Include(r => r.Mare)
+            .Include(r => r.Stallion)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+    public Task UpdateAsync(
+        BreedingRequest request,
+        CancellationToken cancellationToken = default) =>
+        db.SaveChangesAsync(cancellationToken);
 }

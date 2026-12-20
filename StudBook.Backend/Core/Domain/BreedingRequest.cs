@@ -23,4 +23,13 @@ public class BreedingRequest
     public BreedingRequestStatus Status { get; set; } = BreedingRequestStatus.Pending;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Когда сотрудник принял или отклонил заявку.</summary>
+    public DateTime? DecidedAt { get; set; }
+
+    /// <summary>Код правила, если отказ связан с проверкой пары.</summary>
+    public string? RuleCode { get; set; }
+
+    /// <summary>Причина отказа, которую видит клиент (OW-17).</summary>
+    public string? DenialReason { get; set; }
 }

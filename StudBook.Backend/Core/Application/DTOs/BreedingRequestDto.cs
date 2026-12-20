@@ -2,7 +2,7 @@ using StudBook.Domain;
 
 namespace Application.DTOs;
 
-/// <summary>Заявка на случку (CL-01, CL-02, OW-16).</summary>
+/// <summary>Заявка на случку (CL-01, CL-02, OW-16, OW-17).</summary>
 public record BreedingRequestDto(
     int Id,
     int ClientId,
@@ -14,7 +14,10 @@ public record BreedingRequestDto(
     string PeriodStart,
     string PeriodEnd,
     string Status,
-    string CreatedAt)
+    string CreatedAt,
+    string? DecidedAt,
+    string? RuleCode,
+    string? DenialReason)
 {
     public static BreedingRequestDto From(BreedingRequest request) =>
         new(
@@ -28,5 +31,8 @@ public record BreedingRequestDto(
             request.PeriodStart.ToString("yyyy-MM-dd"),
             request.PeriodEnd.ToString("yyyy-MM-dd"),
             request.Status.ToString(),
-            request.CreatedAt.ToString("O"));
+            request.CreatedAt.ToString("O"),
+            request.DecidedAt?.ToString("O"),
+            string.IsNullOrWhiteSpace(request.RuleCode) ? null : request.RuleCode,
+            string.IsNullOrWhiteSpace(request.DenialReason) ? null : request.DenialReason);
 }

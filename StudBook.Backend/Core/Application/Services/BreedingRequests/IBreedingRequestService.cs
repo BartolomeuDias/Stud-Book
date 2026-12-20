@@ -16,4 +16,13 @@ public interface IBreedingRequestService
     Task<IReadOnlyList<BreedingRequestDto>> ListAsync(
         BreedingRequestStatus? status = null,
         CancellationToken cancellationToken = default);
+
+    Task<BreedingRequestDto> AcceptAsync(
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task<BreedingRequestDto> RejectAsync(
+        int id,
+        string? reason,
+        CancellationToken cancellationToken = default);
 }

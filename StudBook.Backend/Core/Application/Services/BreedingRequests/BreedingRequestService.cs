@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Application.DTOs;
+using Application.Services.CompatibilityRules;
 using StudBook.Domain;
 
 namespace Application.Services.BreedingRequests;
@@ -7,7 +8,8 @@ namespace Application.Services.BreedingRequests;
 public class BreedingRequestService(
     IBreedingRequestRepository requests,
     IClientRepository clients,
-    IHorseRepository horses) : IBreedingRequestService
+    IHorseRepository horses,
+    IPairCheckService pairCheck) : IBreedingRequestService
 {
     public async Task<BreedingRequestDto> CreateAsync(
         int clientId,
@@ -68,4 +70,72 @@ public class BreedingRequestService(
         var list = await requests.ListAsync(status, cancellationToken);
         return list.Select(BreedingRequestDto.From).ToList();
     }
+
+    public async Task<BreedingRequestDto> AcceptAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await LoadPendingAsync(id, cancellationToken);
+        var check = await CheckPairAsync(request, cancellationToken);
+        if (!check.Allowed)
+        {
+            throw new PairDeniedException(
+                check.RuleCode ?? "",
+                check.Reason ?? "Пара не проходит проверку.");
+        }
+
+        request.Status = BreedingRequestStatus.Accepted;
+        request.DecidedAt = DateTime.UtcNow;
+        request.RuleCode = null;
+        request.DenialReason = null;
+        await requests.UpdateAsync(request, cancellationToken);
+        return BreedingRequestDto.From(request);
+    }
+
+    public async Task<BreedingRequestDto> RejectAsync(
+        int id,
+        string? reason,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await LoadPendingAsync(id, cancellationToken);
+        var check = await CheckPairAsync(request, cancellationToken);
+        var text = (reason ?? "").Trim();
+
+        if (string.IsNullOrEmpty(text))
+        {
+            if (check.Allowed)
+                throw new ArgumentException("Укажите причину отказа.");
+            text = check.Reason ?? "Пара не проходит проверку.";
+        }
+
+        request.Status = BreedingRequestStatus.Rejected;
+        request.DecidedAt = DateTime.UtcNow;
+        request.DenialReason = text;
+        request.RuleCode = check.Allowed ? null : check.RuleCode;
+        await requests.UpdateAsync(request, cancellationToken);
+        return BreedingRequestDto.From(request);
+    }
+
+    private async Task<BreedingRequest> LoadPendingAsync(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var request = await requests.GetTrackedByIdAsync(id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Заявка id={id} не найдена.");
+
+        if (request.Status != BreedingRequestStatus.Pending)
+            throw new ArgumentException("Решение можно принять только по заявке Pending.");
+
+        return request;
+    }
+
+    /// <summary>Проверка пары на начало желаемого периода заявки.</summary>
+    private Task<PairCheckDto> CheckPairAsync(
+        BreedingRequest request,
+        CancellationToken cancellationToken) =>
+        pairCheck.CheckAsync(
+            request.StallionId,
+            request.MareId,
+            request.PeriodStart,
+            cancellationToken);
 }

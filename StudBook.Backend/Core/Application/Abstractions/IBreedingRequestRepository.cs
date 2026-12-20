@@ -12,4 +12,12 @@ public interface IBreedingRequestRepository
     Task<IReadOnlyList<BreedingRequest>> ListAsync(
         BreedingRequestStatus? status = null,
         CancellationToken cancellationToken = default);
+
+    Task<BreedingRequest?> GetTrackedByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        BreedingRequest request,
+        CancellationToken cancellationToken = default);
 }

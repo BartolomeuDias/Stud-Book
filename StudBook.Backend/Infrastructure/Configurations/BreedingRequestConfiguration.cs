@@ -11,6 +11,8 @@ public class BreedingRequestConfiguration : IEntityTypeConfiguration<BreedingReq
         b.HasKey(x => x.Id);
 
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+        b.Property(x => x.RuleCode).HasMaxLength(64);
+        b.Property(x => x.DenialReason).HasMaxLength(2000);
 
         b.HasOne(x => x.Client)
             .WithMany()
