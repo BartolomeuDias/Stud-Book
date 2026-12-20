@@ -1,9 +1,16 @@
 namespace Application.DTOs;
 
+/// <summary>Одно сработавшее правило проверки пары.</summary>
+public record PairCheckViolationDto(
+    string RuleCode,
+    string Reason,
+    string? KinshipDetail);
+
 /// <summary>
 /// Результат проверки пары (OW-13, OW-14).
-/// При запрете reason — текст правила, которое сработало первым по приоритету.
-/// kinshipDetail заполняется, если этот запрет — близкое родство.
+/// При запрете ruleCode и reason относятся к первому правилу по приоритету.
+/// violations — все сработавшие правила в том же порядке.
+/// kinshipDetail заполняется, если среди запретов есть близкое родство.
 /// </summary>
 public record PairCheckDto(
     int StallionId,
@@ -14,4 +21,5 @@ public record PairCheckDto(
     bool Allowed,
     string? RuleCode,
     string? Reason,
-    string? KinshipDetail);
+    string? KinshipDetail,
+    IReadOnlyList<PairCheckViolationDto> Violations);

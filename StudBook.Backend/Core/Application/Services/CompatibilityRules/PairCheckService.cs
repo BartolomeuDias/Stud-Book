@@ -43,20 +43,38 @@ public class PairCheckService(
             .OrderBy(r => r.Priority)
             .ThenBy(r => r.Code);
 
+        var violations = new List<PairCheckViolationDto>();
         foreach (var rule in active)
         {
             if (!await FailsAsync(rule, stallion, mare, plannedOn, cancellationToken))
                 continue;
 
-            var kinshipDetail = rule.Code == CloseKin
+            var detail = rule.Code == CloseKin
                 ? DescribeCloseKin(stallion, mare, rule.Threshold ?? 2)
                 : null;
-
-            return Result(
-                stallion, mare, plannedOn, allowed: false, rule.Code, rule.DenialMessage, kinshipDetail);
+            violations.Add(new PairCheckViolationDto(
+                rule.Code,
+                rule.DenialMessage,
+                string.IsNullOrWhiteSpace(detail) ? null : detail));
         }
 
-        return Result(stallion, mare, plannedOn, allowed: true, null, null, null);
+        if (violations.Count == 0)
+            return Result(stallion, mare, plannedOn, allowed: true, null, null, null, violations);
+
+        var first = violations[0];
+        var kinshipDetail = violations
+            .FirstOrDefault(v => v.RuleCode == CloseKin)
+            ?.KinshipDetail;
+
+        return Result(
+            stallion,
+            mare,
+            plannedOn,
+            allowed: false,
+            first.RuleCode,
+            first.Reason,
+            kinshipDetail,
+            violations);
     }
 
     private async Task<bool> FailsAsync(
@@ -206,7 +224,8 @@ public class PairCheckService(
         bool allowed,
         string? ruleCode,
         string? reason,
-        string? kinshipDetail) =>
+        string? kinshipDetail,
+        IReadOnlyList<PairCheckViolationDto> violations) =>
         new(
             stallion.Id,
             stallion.Name,
@@ -216,5 +235,6 @@ public class PairCheckService(
             allowed,
             ruleCode,
             string.IsNullOrWhiteSpace(reason) ? null : reason,
-            string.IsNullOrWhiteSpace(kinshipDetail) ? null : kinshipDetail);
+            string.IsNullOrWhiteSpace(kinshipDetail) ? null : kinshipDetail,
+            violations);
 }

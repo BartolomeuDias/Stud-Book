@@ -13,7 +13,8 @@ public class CompatibilityRulesController(
     /// <summary>
     /// Проверить пару на дату (OW-13, OW-14).
     /// Активные правила идут по приоритету. Первое сработавшее даёт ruleCode и reason.
-    /// Если запрет — родство, kinshipDetail называет конкретную связь.
+    /// violations перечисляет все сработавшие правила.
+    /// Если среди запретов есть родство, kinshipDetail называет конкретную связь.
     /// </summary>
     [HttpGet("check")]
     public async Task<IActionResult> Check(
