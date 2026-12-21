@@ -9,7 +9,10 @@ abstract final class AppRoutes {
   static const rules = '/rules';
   static const movements = '/movements';
   static const integrations = '/integrations';
+  static const pairCheck = '/pair-check';
+  static const requests = '/requests';
   static const client = '/client';
+  static const myRequests = '/my-requests';
 
   static const horseIdParam = 'id';
   static const categoryQuery = 'category';

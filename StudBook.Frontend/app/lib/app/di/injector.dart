@@ -48,7 +48,18 @@ import '../../features/movements/data/datasources/movement_remote_data_source.da
 import '../../features/movements/data/repositories/movement_repository_impl.dart';
 import '../../features/movements/domain/repositories/movement_repository.dart';
 import '../../features/movements/domain/usecases/get_movement_report.dart';
+import '../../features/breeding_requests/data/datasources/breeding_request_remote_data_source.dart';
+import '../../features/breeding_requests/data/repositories/breeding_request_repository_impl.dart';
+import '../../features/breeding_requests/domain/repositories/breeding_request_repository.dart';
+import '../../features/breeding_requests/domain/usecases/breeding_request_usecases.dart';
+import '../../features/breeding_requests/presentation/bloc/my_requests_bloc.dart';
+import '../../features/breeding_requests/presentation/bloc/staff_requests_bloc.dart';
 import '../../features/movements/presentation/bloc/movements_bloc.dart';
+import '../../features/pair_check/data/datasources/pair_check_remote_data_source.dart';
+import '../../features/pair_check/data/repositories/pair_check_repository_impl.dart';
+import '../../features/pair_check/domain/repositories/pair_check_repository.dart';
+import '../../features/pair_check/domain/usecases/check_pair.dart';
+import '../../features/pair_check/presentation/bloc/pair_check_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -132,6 +143,18 @@ Future<void> configureDependencies() async {
       ),
     )
     ..registerFactory(() => MovementsBloc(sl()))
+    ..registerLazySingleton(() => PairCheckRemoteDataSource(sl()))
+    ..registerLazySingleton<PairCheckRepository>(() => PairCheckRepositoryImpl(sl()))
+    ..registerLazySingleton(() => CheckPairUseCase(sl()))
+    ..registerFactory(() => PairCheckBloc(registry: sl(), check: sl()))
+    ..registerLazySingleton(() => BreedingRequestRemoteDataSource(sl()))
+    ..registerLazySingleton<BreedingRequestRepository>(() => BreedingRequestRepositoryImpl(sl()))
+    ..registerLazySingleton(() => ListBreedingRequestsUseCase(sl()))
+    ..registerLazySingleton(() => CreateBreedingRequestUseCase(sl()))
+    ..registerLazySingleton(() => AcceptBreedingRequestUseCase(sl()))
+    ..registerLazySingleton(() => RejectBreedingRequestUseCase(sl()))
+    ..registerFactory(() => StaffRequestsBloc(list: sl(), check: sl(), accept: sl(), reject: sl()))
+    ..registerFactory(() => MyRequestsBloc(clients: sl(), registry: sl(), list: sl(), create: sl()))
     ..registerFactoryParam<HorseFormBloc, int?, void>(
       (id, _) => HorseFormBloc(
         horseId: id,

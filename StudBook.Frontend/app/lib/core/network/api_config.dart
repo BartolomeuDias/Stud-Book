@@ -17,6 +17,8 @@ abstract final class ApiPaths {
   static const horses = '/api/horses';
   static const clients = '/api/clients';
   static const compatibilityRules = '/api/compatibility-rules';
+  static const pairCheck = '$compatibilityRules/check';
+  static const breedingRequests = '/api/breeding-requests';
   static const locations = '/api/locations';
   static const movements = '/api/reports/movements';
   static const stubs = '/api/stubs';
@@ -37,6 +39,9 @@ abstract final class ApiPaths {
   static String records(int id) => '${horse(id)}/records';
   static String stallionHistory(int id) => '${horse(id)}/stallion-history';
   static String compatibilityRule(int id) => '$compatibilityRules/$id';
+  static String breedingRequest(int id) => '$breedingRequests/$id';
+  static String acceptBreedingRequest(int id) => '${breedingRequest(id)}/accept';
+  static String rejectBreedingRequest(int id) => '${breedingRequest(id)}/reject';
 
   static String mediaUrl(String path, {int version = 0}) {
     final absolute = path.startsWith('http') ? path : '${ApiConfig.baseUrl}$path';

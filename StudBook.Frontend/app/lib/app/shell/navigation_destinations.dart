@@ -19,17 +19,21 @@ abstract final class NavigationDestinations {
     NavDestination(label: 'Registry', icon: Icons.menu_book_outlined, path: AppRoutes.registry),
     NavDestination(label: 'Compatibility rules', icon: Icons.rule_outlined, path: AppRoutes.rules),
     NavDestination(label: 'Integrations', icon: Icons.hub_outlined, path: AppRoutes.integrations),
-    NavDestination(label: 'Pair check', icon: Icons.join_inner),
+    NavDestination(label: 'Pair check', icon: Icons.join_inner, path: AppRoutes.pairCheck),
     NavDestination(label: 'Movements', icon: Icons.swap_horiz, path: AppRoutes.movements),
     NavDestination(label: 'Queue & calendar', icon: Icons.calendar_month_outlined),
-    NavDestination(label: 'Requests', icon: Icons.assignment_outlined),
+    NavDestination(label: 'Requests', icon: Icons.assignment_outlined, path: AppRoutes.requests),
     NavDestination(label: 'Invoices', icon: Icons.receipt_long_outlined),
     NavDestination(label: 'Reports', icon: Icons.bar_chart_outlined),
   ];
 
   static const _client = [
     NavDestination(label: 'Home', icon: Icons.home_outlined, path: AppRoutes.client),
-    NavDestination(label: 'My requests', icon: Icons.assignment_outlined),
+    NavDestination(
+      label: 'My requests',
+      icon: Icons.assignment_outlined,
+      path: AppRoutes.myRequests,
+    ),
     NavDestination(label: 'Invoices', icon: Icons.receipt_long_outlined),
   ];
 
